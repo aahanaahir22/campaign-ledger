@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(CampaignLedger VERSION 1.0.0 LANGUAGES CXX)
+project(CampaignLedger VERSION 1.1.0 LANGUAGES CXX)
 enable_testing()
 
 option(LEDGER_SANITIZE "Enable address and undefined behavior sanitizers" OFF)

@@ -11,7 +11,7 @@ filesystem stalls can delay completion beyond a socket timeout.
 Use a local Linux filesystem that supports directory locks, atomic rename, and
 sync. The WAL limit covers the WAL alone. Provision separate space for the
 checkpoint, its temporary copy, and backups. Use enough memory for accepted IDs,
-minute buckets, in-flight data and checkpoint serialization. The limit is a
+minute buckets, in-flight data and checkpoint loading at restart. The limit is a
 capacity bound on durable inputs, not an RSS limit. The service keeps the full
 WAL and exact ID history. Raise the budget only after checking memory and disk
 headroom.
@@ -55,11 +55,12 @@ restored data against DuckDB.
 
 ## Format and rollback
 
-The HTTP service retains the previous CLI's `CLDGR001` WAL and `CLCHK001`
+The v1.1 HTTP service and CLI retain the `CLDGR001` WAL and `CLCHK001`
 checkpoint formats. The original release generated the compatibility fixture
-under `tests/fixtures/prior-store`. No migration is required. To return to the
-old version, stop the service and open a restored copy with the original CLI.
-Keep the original data separate until the prior CLI has verified the copy.
+under `tests/fixtures/prior-store`. No migration is required. To return to v1.0, stop the service, take and
+verify a backup, and open a restored copy with the original CLI or HTTP
+service. Keep the original data directory separate until the v1.0 binary
+has verified the copy.
 
 The baseline source is recoverable from the original [CLI release ZIP](https://chatgpt.com/library?file_id=libfile_942e255077b08191938144606202a938&account_id=personal).
 Its SHA-256 is `21f3b338e012591d9c236b45e7ee85ec509b9e99e95767553eba371cd507286e`.

@@ -14,6 +14,13 @@ The file starts with the eight-byte marker `CLCHK001` and a 32-bit payload check
 
 After syncing the WAL, checkpoint publication writes a temporary file, syncs it, renames it over the old checkpoint and syncs the directory. If a process dies before the rename, the previous checkpoint or full log is still available. If it dies after the rename, startup can read the complete replacement. A stale temporary file is ignored during startup and replaced during the next checkpoint.
 
+v1.1 writes the existing byte format in chunks using a 64 KiB flush threshold.
+The publisher reserves the CRC field in its private temporary file, extends
+the CRC over each emitted payload chunk, and fills the field before syncing
+the file. The sync, atomic rename, and directory sync remain in that order.
+This bounds additional serialization space during publication. The reader
+still loads the entire checkpoint during recovery.
+
 Normal recovery uses the checkpoint as authority for its covered WAL prefix and verifies the frames in the suffix. It does not rescan the prefix for latent corruption. For a full WAL verification, stop other users of the data directory, preserve the original database directory, make a copy, move the checkpoint out of that copy, and run `stats` against the copy.
 
 ## Guarantees

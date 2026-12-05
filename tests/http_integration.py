@@ -3,9 +3,11 @@
 import concurrent.futures
 import json
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -113,6 +115,32 @@ def concurrency(root):
         raise AssertionError("accepted damaged backup")
 
 
+def streamed_checkpoint(root):
+    data = root / "streamed-checkpoint"
+    dataset = root / "streamed.ndjson"
+    first = event("initial", kind="click")
+    payload = first + b"".join(event(f"{i:04d}-" + "x" * 240, time=i * 60_000)
+                               for i in range(1, 700))
+    dataset.write_bytes(payload)
+    read = ("launch", 0, 700 * 60_000)
+    expected = calculate([dataset], [read], root)[0]
+    with Server(HTTP, data, root / "streamed.log") as server:
+        assert success(server.ingest(payload))["accepted"] == 700
+        server.checkpoint()
+        await_condition(lambda: server.metrics()["campaign_ledger_checkpoints_total"] == 1)
+    raw = (data / "checkpoint.bin").read_bytes()
+    assert len(raw) > 2 * 64 * 1024
+    assert raw[:8] == b"CLCHK001"
+    assert struct.unpack("<I", raw[8:12])[0] == zlib.crc32(raw[12:])
+    backup, restored = root / "streamed-backup", root / "streamed-restored"
+    transfer("backup", CLI, data, backup)
+    transfer("restore", CLI, backup, restored)
+    with Server(HTTP, restored, root / "streamed-restored.log") as server:
+        answer = success(server.ingest(first + event("initial", kind="conversion")))
+        assert (answer["accepted"], answer["duplicate"], answer["conflicting"]) == (0, 1, 1)
+        assert success(query(server.port, *read)) == expected
+
+
 def compatibility(root):
     fixture = ROOT / "tests" / "fixtures"
     data = root / "old-format"
@@ -150,5 +178,6 @@ with tempfile.TemporaryDirectory() as temporary:
     root = Path(temporary)
     contracts(root)
     concurrency(root)
+    streamed_checkpoint(root)
     compatibility(root)
     print("HTTP contracts, concurrent visibility, overload, restore and old-format fixtures passed")

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Replay an injected crash in Campaign Ledger and inspect the recovered C++ results against DuckDB.">
+<title>Campaign Ledger | Recovery Demo</title>
+<link rel="stylesheet" href="style.css">
+<script src="capture.js" defer></script>
+<script src="cli.js" defer></script>
+</head>
+<body>
+<header class="header"><div class="wrap header-inner"><a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span> Campaign Ledger</a><nav aria-label="Sections"><a href="index.html">HTTP replay</a><a href="#verify">Verify</a><a href="#benchmark">Benchmark</a></nav></div></header>
+<main id="top" class="wrap">
+<section class="hero">
+  <div class="hero-grid">
+    <div><div class="eyebrow"><span></span>C++20 SYSTEMS PROJECT</div><h1>A crash shouldn’t<br>change the count<span>.</span></h1><p>Follow a campaign event batch through a process crash, then retry it and check the recovered totals against DuckDB.</p><a class="primary" href="#replay">Start the replay</a></div>
+    <aside class="hero-diagram" aria-label="Recovery workflow">
+      <div class="diagram-head"><span>RECOVERY PATH</span></div>
+      <div class="diagram-node"><span class="icon" aria-hidden="true"></span><div><strong>Write-ahead log</strong><small>Sync accepted events</small></div></div>
+      <div class="diagram-node"><span class="icon warn" aria-hidden="true"></span><div><strong>Process interrupted</strong><small>Before acknowledgement</small></div></div>
+      <div class="diagram-node"><span class="icon" aria-hidden="true"></span><div><strong>Replay and retry</strong><small>Count every event ID once</small></div></div>
+    </aside>
+  </div>
+</section>
+<section class="section" id="replay">
+  <div class="section-head"><div><p class="label">CRASH RECOVERY</p><h2>Replay the run</h2></div><p>Recorded C++ CLI run · synthetic campaign events</p></div>
+  <div class="replay">
+    <div class="steps" id="steps" aria-label="Replay steps"></div>
+    <div class="replay-body">
+      <div class="replay-copy"><div class="status" id="step-status"></div><h3 id="step-title">Loading the run</h3><p id="step-copy"></p><div class="step-count"><span id="step-metric"></span><span id="step-unit"></span></div></div>
+      <div class="terminal"><div class="terminal-top"><span aria-hidden="true" class="lights"><i></i><i></i><i></i></span><span>CLI capture</span></div><pre id="terminal" aria-live="polite"></pre></div>
+    </div>
+    <div class="controls"><button class="quiet" id="restart" type="button">Reset replay</button><div class="controls-right"><button class="quiet" id="auto" type="button">Auto-play</button><button class="primary" id="next" type="button">Next step</button></div></div>
+  </div>
+</section>
+<section class="section" id="verify">
+  <div class="section-head"><div><p class="label">REFERENCE CHECK</p><h2>Compare the recovered counts</h2></div><p id="agreement"></p></div>
+  <div class="verify-card">
+    <div class="filters"><label>Campaign<select id="campaign"></select></label><label>Event-time window<select id="range"></select></label><div class="status" id="comparison-status" role="status"></div></div>
+    <div class="table-scroll"><table><thead><tr><th scope="col">Metric</th><th scope="col">C++ engine</th><th scope="col">DuckDB</th></tr></thead><tbody id="comparison"></tbody></table></div>
+  </div>
+</section>
+<section class="section benchmark-section" id="benchmark">
+  <div class="section-head"><div><p class="label">QUERY PERFORMANCE</p><h2>Skip the buckets outside the range</h2></div><div class="sizes" id="sizes" aria-label="Benchmark workload"></div></div>
+  <div class="bench-card"><div><h3>Mixed-query p95</h3><p id="benchmark-details"></p><div id="bars"></div></div><div class="bench-status"><strong id="speed"></strong><span>speedup on this workload</span><p>Per-query timing excludes process startup, recovery and JSON I/O. Both builds used the same input and sync policy.</p></div></div>
+</section>
+</main>
+<footer class="wrap footer"><span>Campaign Ledger · Aahana Ahir</span><a href="capture.json" download>Download run evidence</a></footer>
+<noscript><p class="wrap">Enable JavaScript to step through the recorded run and compare the results.</p></noscript>
+</body>
+</html>

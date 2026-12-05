@@ -1,16 +1,41 @@
 # Campaign Ledger
 
-[Open the Vercel demo](https://campaign-ledger-sepia.vercel.app/) (Vercel sign-in required) · [v1.0 release notes](RELEASE-v1.0.md) · [HTTP benchmarks](docs/HTTP_BENCHMARKS.md)
+[Public browser replay](https://campaign-ledger-sepia.vercel.app/) ·
+[v1.1 release notes](RELEASE-v1.1.md) ·
+[Benchmark and verification evidence](docs/V1_1_VERIFICATION.md)
 
-Campaign Ledger is a single-node C++20 analytics service for campaign events. Its HTTP and CLI interfaces share the same minute-level aggregation, event ID deduplication, and write-ahead log. The Vercel demo replays captured crash and recovery runs.
+Campaign Ledger is a single-node C++20 analytics service for campaign events.
+Its HTTP and CLI interfaces share minute-level aggregation, event-ID
+deduplication, and a write-ahead log. The read-only browser replay shows an
+actual captured run, including a query during ingestion, a process crash,
+retry, and an independent DuckDB comparison.
 
-| Verified result | Evidence |
+## Verify locally on Linux
+
+Install a C++20 compiler, CMake 3.20+, Make or Ninja, and Python 3.12 with
+venv support. From the repository root, run:
+
+```sh
+./scripts/verify-release.sh
+```
+
+The command installs pinned Python dependencies into a temporary environment,
+builds Release, runs CTest, and repeats the seeded HTTP crash demo. It cleans
+up the isolated build and store on exit. To use an existing environment with
+the pinned dependencies installed, set `LEDGER_VERIFY_PYTHON`.
+
+| Result | Measured evidence |
 |---|---|
-| 21 of 21 campaign windows matched DuckDB after five injected process kills | [HTTP crash capture](docs/http-demo/http-capture.json) |
-| Normal-load HTTP query p95 fell from 12.92 ms to 5.42 ms with concurrent reads and identical durability settings | [Benchmark method and raw results](docs/HTTP_BENCHMARKS.md) |
-| All 600 queries per overload run succeeded while excess write requests received HTTP 429 | [Overload results](docs/HTTP_BENCHMARKS.md) |
+| Checkpoint publication added 404 KiB to peak process RSS, down from 44,776 KiB | Median of three samples on each release using the same WAL seeded with 500,000 inputs. [Profile](docs/V1_1_VERIFICATION.md#checkpoint-memory) |
+| 21 of 21 campaign windows matched DuckDB after five injected process kills | [v1.1 HTTP capture](docs/v1.1/http-capture.json) |
+| 1,655,186 accepted events in a 30-minute paced HTTP run | All 36,000 reads succeeded and 80 recovered windows matched DuckDB. [Sustained results](docs/V1_1_VERIFICATION.md#measured-30-minute-runs) |
+| v1.0 normal-load query p95 fell from 8.16 ms to 4.30 ms with concurrent reads on the reproduction machine | Median of three matched runs with identical WAL sync settings. [Baseline reproduction](docs/V1_1_VERIFICATION.md#v10-baseline) |
 
-Campaign Ledger ingests campaign events, counts impressions, clicks and conversions by minute, and keeps acknowledged events recoverable after a process crash. It includes a deterministic workload generator, an independent DuckDB reference, and reproducible baseline and optimized benchmarks.
+The HTTP and CLI paths validate events and consult the same exact ID index.
+The writer syncs accepted events to the WAL before publishing updated
+minute buckets to readers. Restart rebuilds the indexes from the latest
+checkpoint and later WAL records. See the
+[service architecture](docs/SERVICE_DESIGN.md) and [storage format](docs/STORAGE.md).
 
 ## Build and review in five minutes
 
@@ -84,7 +109,7 @@ The current engine keeps exact history and aggregates in memory, retains the com
 
 `nlohmann/json` is the C++ JSON parser. CMake uses an installed nlohmann_json package or the headers installed by the pinned Python package. DuckDB is used only in the reference and verification tools. The core engine uses C++20 and Linux facilities for locking, sync, and fault testing.
 
-## v1.0 HTTP quickstart
+## HTTP quickstart
 
 After the Linux build above, start the service and exercise the real endpoints.
 
@@ -100,7 +125,7 @@ python scripts/http_demo.py build/campaign-ledger-http --output http-evidence
 
 The HTTP demo runs its own processes and data on ephemeral ports. It captures
 five process kills, retries the affected input, and compares all 21 windows
-against DuckDB. The [private browser walkthrough](https://campaign-ledger-sepia.vercel.app/)
+against DuckDB. The [public browser walkthrough](https://campaign-ledger-sepia.vercel.app/)
 replays the captured evidence. It also retains the earlier CLI walkthrough.
 
 - [HTTP API](docs/API.md)
