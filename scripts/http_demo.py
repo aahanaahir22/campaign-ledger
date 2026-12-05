@@ -1,13 +1,14 @@
 """Record process failures and verify recovered HTTP query responses with DuckDB."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import http.client
 import json
 import signal
 import tempfile
 from pathlib import Path
 
-from http_client import Server, query
+from http_client import Server, await_condition, query
 from reference import calculate
 from workload import generate, write_ndjson
 
@@ -54,13 +55,26 @@ def demo(binary, root):
         rows = first.read_bytes().splitlines(keepends=True)
         responses = [post(init, b"".join(rows[:750])), post(init, b"".join(rows[750:]))]
         init.checkpoint()
-        from http_client import await_condition
         await_condition(lambda: init.metrics()["campaign_ledger_checkpoints_total"] == 1)
 
     request_rows = uncertain.read_bytes().splitlines(keepends=True)
     first_chunk, second_chunk = b"".join(request_rows[:750]), b"".join(request_rows[750:])
-    with Server(binary, db, root / "02-after-sync.log", fault="after-log-sync") as failed:
-        crash = record_crash(failed, "after-log-sync", lambda: failed.ingest(first_chunk))
+    read_window = ["campaign-0", 0, 360 * 60_000]
+    prior_counts = calculate([first], [read_window], root)[0]
+    gate = root / "held-write"
+    with Server(binary, db, root / "02-after-sync.log", fault="after-log-sync",
+                hold=("before-sync", gate)) as failed, ThreadPoolExecutor(1) as executor:
+        in_flight = executor.submit(failed.ingest, first_chunk)
+        try:
+            await_condition(lambda: gate.with_suffix(".entered").exists())
+            if in_flight.done():
+                raise AssertionError("write completed before the concurrent query")
+            read_status, read_counts = query(failed.port, *read_window)
+            if (read_status, read_counts) != (200, prior_counts):
+                raise AssertionError("the query did not see the previous committed counts")
+        finally:
+            gate.with_suffix(".release").touch()
+        crash = record_crash(failed, "after-log-sync", in_flight.result)
     with Server(binary, db, root / "03-recover.log") as healthy:
         recovered = next(json.loads(line) for line in healthy.log.read_text().splitlines()
                          if '"recovered"' in line)
@@ -92,12 +106,15 @@ def demo(binary, root):
     evidence = {
         "mode": "recorded_http",
         "initial": responses, "crash": crash, "recovery": recovered, "retry": retry,
+        "read_during_write": {"request": read_window, "status": read_status,
+                              "engine": read_counts, "duckdb_prior": prior_counts},
         "duplicate_only": duplicate_only, "other_crashes": [before_sync, duplicate_sync, before_rename, after_rename],
         "windows": [{"request": req, "engine": obs, "duckdb": ref}
                     for req, obs, ref in zip(windows, actual, expected, strict=True)],
     }
     (root / "http-capture.json").write_text(json.dumps(evidence, indent=2) + "\n")
-    print(f"HTTP demo: {len(windows)}/{len(windows)} windows match DuckDB after five process kills")
+    print("PASS: query during the held write returned the previous DuckDB-verified committed counts")
+    print(f"PASS: {len(windows)}/{len(windows)} windows match DuckDB after five process kills")
     return evidence
 
 

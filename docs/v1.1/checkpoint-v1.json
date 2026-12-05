@@ -1,0 +1,41 @@
+[
+  {
+    "before": {
+      "VmHWM": 67420,
+      "VmRSS": 67420
+    },
+    "after": {
+      "VmHWM": 112196,
+      "VmRSS": 71856
+    },
+    "added_peak_kib": 44776,
+    "checkpoint_bytes": 20983004,
+    "duration_us": 287649
+  },
+  {
+    "before": {
+      "VmHWM": 67428,
+      "VmRSS": 67428
+    },
+    "after": {
+      "VmHWM": 112220,
+      "VmRSS": 71864
+    },
+    "added_peak_kib": 44792,
+    "checkpoint_bytes": 20983004,
+    "duration_us": 329721
+  },
+  {
+    "before": {
+      "VmHWM": 67428,
+      "VmRSS": 67428
+    },
+    "after": {
+      "VmHWM": 112188,
+      "VmRSS": 71864
+    },
+    "added_peak_kib": 44760,
+    "checkpoint_bytes": 20983004,
+    "duration_us": 190318
+  }
+]

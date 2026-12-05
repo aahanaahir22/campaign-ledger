@@ -74,13 +74,14 @@ std::string random_identity() {
     return identity;
 }
 
-void publish(int directory, const char* target, const char* temporary, std::string_view data,
-             bool checkpoint) {
+template <class Write>
+void publish(int directory, const char* target, const char* temporary, bool checkpoint,
+             Write write_contents) {
     // The directory lock makes a temporary file from a prior process safe to reuse.
     if (::unlinkat(directory, temporary, 0) < 0 && errno != ENOENT) io_error("remove stale temporary file");
     File fd(checked_fd(::openat(directory, temporary, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600),
                        "create temporary file"));
-    write_all(fd.get(), data);
+    write_contents(fd.get());
     sync_fd(fd.get(), "sync temporary file");
     if (checkpoint) fault_point("checkpoint-before-rename");
     if (::renameat(directory, temporary, directory, target) < 0) io_error("publish file");
@@ -111,13 +112,15 @@ int open_log(int directory) {
             throw std::runtime_error("checkpoint exists but its WAL is missing");
         }
         if (errno != ENOENT) io_error("check for an existing checkpoint");
-        publish(directory, log_name.data(), "events.tmp", std::string(log_magic) + random_identity(), false);
+        publish(directory, log_name.data(), "events.tmp", false, [](int output) {
+            write_all(output, std::string(log_magic) + random_identity());
+        });
         fd = ::openat(directory, log_name.data(), flags);
     }
     return checked_fd(fd, "open WAL");
 }
 
-std::uint32_t crc32(std::string_view bytes) {
+std::uint32_t extend_crc32(std::uint32_t state, std::string_view bytes) {
     static constexpr auto table = [] {
         std::array<std::uint32_t, 256> result{};
         for (std::uint32_t i = 0; i < result.size(); ++i) {
@@ -127,9 +130,14 @@ std::uint32_t crc32(std::string_view bytes) {
         }
         return result;
     }();
-    std::uint32_t result = 0xffffffffU;
-    for (unsigned char byte : bytes) result = (result >> 8) ^ table[(result ^ byte) & 0xffU];
-    return result ^ 0xffffffffU;
+    for (unsigned char byte : bytes) state = (state >> 8) ^ table[(state ^ byte) & 0xffU];
+    return state;
+}
+
+constexpr std::uint32_t crc_mask = 0xffffffffU;
+
+std::uint32_t crc32(std::string_view bytes) {
+    return extend_crc32(crc_mask, bytes) ^ crc_mask;
 }
 
 template <class UInt>
@@ -369,22 +377,49 @@ void Storage::recover() {
 
 void Storage::checkpoint() {
     sync();
-    std::string payload = identity_;
-    put(payload, position_);
-    put(payload, static_cast<std::uint64_t>(state.events.size()));
-    for (const auto& [id, event] : state.events) encode_event(payload, id, event);
-    put(payload, static_cast<std::uint64_t>(state.bucket_count()));
-    for (const auto& [campaign, times] : state.buckets) {
-        for (const auto& [time, counts] : times) {
-            put_id(payload, campaign);
-            put(payload, std::bit_cast<std::uint64_t>(time));
-            for (const auto count : counts) put(payload, count);
+    publish(directory_.get(), checkpoint_name.data(), "checkpoint.tmp", true, [&](int output) {
+        // Reserve the checksum field in the private temporary file. Fill it
+        // before publish() syncs the complete file and renames it.
+        std::string header(checkpoint_magic);
+        put(header, std::uint32_t{0});
+        write_all(output, header);
+
+        constexpr std::size_t chunk_bytes = 64 * 1024;
+        std::string payload;
+        payload.reserve(chunk_bytes + max_record_size);
+        std::uint32_t checksum = crc_mask;
+        const auto flush = [&] {
+            checksum = extend_crc32(checksum, payload);
+            write_all(output, payload);
+            payload.clear();
+        };
+
+        payload.append(identity_);
+        put(payload, position_);
+        put(payload, static_cast<std::uint64_t>(state.events.size()));
+        for (const auto& [id, event] : state.events) {
+            encode_event(payload, id, event);
+            if (payload.size() >= chunk_bytes) flush();
         }
-    }
-    std::string file(checkpoint_magic);
-    put(file, crc32(payload));
-    file += payload;
-    publish(directory_.get(), checkpoint_name.data(), "checkpoint.tmp", file, true);
+        put(payload, static_cast<std::uint64_t>(state.bucket_count()));
+        if (payload.size() >= chunk_bytes) flush();
+        for (const auto& [campaign, times] : state.buckets) {
+            for (const auto& [time, counts] : times) {
+                put_id(payload, campaign);
+                put(payload, std::bit_cast<std::uint64_t>(time));
+                for (const auto count : counts) put(payload, count);
+                if (payload.size() >= chunk_bytes) flush();
+            }
+        }
+        flush();
+
+        if (::lseek(output, static_cast<off_t>(checkpoint_magic.size()), SEEK_SET) < 0) {
+            io_error("seek to checkpoint checksum");
+        }
+        std::string encoded_checksum;
+        put(encoded_checksum, checksum ^ crc_mask);
+        write_all(output, encoded_checksum);
+    });
 }
 
 } // namespace ledger
