@@ -15,7 +15,8 @@ WAL and checkpoint formats are unchanged and require no migration.
 This release adds a paced HTTP benchmark that records query and write
 latency, memory, disk growth, checkpoint duration, restart readiness, and
 capacity rejection. Its oracle compares recovered windows independently in
-DuckDB. The engine keeps exact event IDs in memory and retains the full WAL
+DuckDB. Both 30-minute runs accepted 1,655,186 events and matched
+80 of 80 recovered windows. The engine keeps exact event IDs in memory and retains the full WAL
 with a configured size cap. Verification covers process crashes.
 
 [Verification and raw evidence](docs/V1_1_VERIFICATION.md) ·
@@ -24,5 +25,5 @@ with a configured size cap. Verification covers process crashes.
 ## Résumé bullet
 
 Reduced checkpoint publication’s incremental peak memory from 44,776 KiB
-to 404 KiB in a 500,000-event C++ benchmark by streaming checksummed data
+to 404 KiB in a 500,000-record C++ benchmark by streaming checksummed data
 while preserving the on-disk format and passing process-crash recovery checks.

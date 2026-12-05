@@ -1,0 +1,1545 @@
+{
+  "source_inputs": 500000,
+  "producer": "v1.1",
+  "restore_and_http_reader": "v1.0",
+  "reference": "DuckDB",
+  "verified_windows": [
+    {
+      "request": [
+        "campaign-5",
+        270780000,
+        271080000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.13333333333333333,
+        "impressions": 15
+      },
+      "duckdb": {
+        "impressions": 15,
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.13333333333333333
+      }
+    },
+    {
+      "request": [
+        "campaign-2",
+        618360000,
+        618660000
+      ],
+      "engine": {
+        "clicks": 3,
+        "conversions": 1,
+        "ctr": 0.14285714285714285,
+        "impressions": 21
+      },
+      "duckdb": {
+        "impressions": 21,
+        "clicks": 3,
+        "conversions": 1,
+        "ctr": 0.14285714285714285
+      }
+    },
+    {
+      "request": [
+        "campaign-5",
+        370980000,
+        371280000
+      ],
+      "engine": {
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.045454545454545456,
+        "impressions": 22
+      },
+      "duckdb": {
+        "impressions": 22,
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.045454545454545456
+      }
+    },
+    {
+      "request": [
+        "campaign-3",
+        721500000,
+        721800000
+      ],
+      "engine": {
+        "clicks": 4,
+        "conversions": 1,
+        "ctr": 0.23529411764705882,
+        "impressions": 17
+      },
+      "duckdb": {
+        "impressions": 17,
+        "clicks": 4,
+        "conversions": 1,
+        "ctr": 0.23529411764705882
+      }
+    },
+    {
+      "request": [
+        "campaign-7",
+        62940000,
+        63240000
+      ],
+      "engine": {
+        "clicks": 4,
+        "conversions": 0,
+        "ctr": 0.21052631578947367,
+        "impressions": 19
+      },
+      "duckdb": {
+        "impressions": 19,
+        "clicks": 4,
+        "conversions": 0,
+        "ctr": 0.21052631578947367
+      }
+    },
+    {
+      "request": [
+        "campaign-0",
+        35640000,
+        35940000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.09090909090909091,
+        "impressions": 22
+      },
+      "duckdb": {
+        "impressions": 22,
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.09090909090909091
+      }
+    },
+    {
+      "request": [
+        "campaign-7",
+        51300000,
+        51600000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.13333333333333333,
+        "impressions": 15
+      },
+      "duckdb": {
+        "impressions": 15,
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.13333333333333333
+      }
+    },
+    {
+      "request": [
+        "campaign-3",
+        533160000,
+        533460000
+      ],
+      "engine": {
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.15,
+        "impressions": 20
+      },
+      "duckdb": {
+        "impressions": 20,
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.15
+      }
+    },
+    {
+      "request": [
+        "campaign-0",
+        86280000,
+        89880000
+      ],
+      "engine": {
+        "clicks": 36,
+        "conversions": 11,
+        "ctr": 0.1791044776119403,
+        "impressions": 201
+      },
+      "duckdb": {
+        "impressions": 201,
+        "clicks": 36,
+        "conversions": 11,
+        "ctr": 0.1791044776119403
+      }
+    },
+    {
+      "request": [
+        "campaign-0",
+        0,
+        864000000
+      ],
+      "engine": {
+        "clicks": 7519,
+        "conversions": 1758,
+        "ctr": 0.1567111296373489,
+        "impressions": 47980
+      },
+      "duckdb": {
+        "impressions": 47980,
+        "clicks": 7519,
+        "conversions": 1758,
+        "ctr": 0.1567111296373489
+      }
+    },
+    {
+      "request": [
+        "campaign-5",
+        543420000,
+        543720000
+      ],
+      "engine": {
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.047619047619047616,
+        "impressions": 21
+      },
+      "duckdb": {
+        "impressions": 21,
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.047619047619047616
+      }
+    },
+    {
+      "request": [
+        "campaign-6",
+        729360000,
+        729660000
+      ],
+      "engine": {
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.06666666666666667,
+        "impressions": 15
+      },
+      "duckdb": {
+        "impressions": 15,
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.06666666666666667
+      }
+    },
+    {
+      "request": [
+        "campaign-5",
+        187860000,
+        188160000
+      ],
+      "engine": {
+        "clicks": 3,
+        "conversions": 2,
+        "ctr": 0.23076923076923078,
+        "impressions": 13
+      },
+      "duckdb": {
+        "impressions": 13,
+        "clicks": 3,
+        "conversions": 2,
+        "ctr": 0.23076923076923078
+      }
+    },
+    {
+      "request": [
+        "campaign-1",
+        810180000,
+        810480000
+      ],
+      "engine": {
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.043478260869565216,
+        "impressions": 23
+      },
+      "duckdb": {
+        "impressions": 23,
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.043478260869565216
+      }
+    },
+    {
+      "request": [
+        "campaign-7",
+        785100000,
+        785400000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 1,
+        "ctr": 0.14285714285714285,
+        "impressions": 14
+      },
+      "duckdb": {
+        "impressions": 14,
+        "clicks": 2,
+        "conversions": 1,
+        "ctr": 0.14285714285714285
+      }
+    },
+    {
+      "request": [
+        "campaign-3",
+        60720000,
+        61020000
+      ],
+      "engine": {
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.0625,
+        "impressions": 16
+      },
+      "duckdb": {
+        "impressions": 16,
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.0625
+      }
+    },
+    {
+      "request": [
+        "campaign-3",
+        365700000,
+        366000000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.11764705882352941,
+        "impressions": 17
+      },
+      "duckdb": {
+        "impressions": 17,
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.11764705882352941
+      }
+    },
+    {
+      "request": [
+        "campaign-7",
+        346440000,
+        346740000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.11764705882352941,
+        "impressions": 17
+      },
+      "duckdb": {
+        "impressions": 17,
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.11764705882352941
+      }
+    },
+    {
+      "request": [
+        "campaign-2",
+        593400000,
+        597000000
+      ],
+      "engine": {
+        "clicks": 25,
+        "conversions": 8,
+        "ctr": 0.12135922330097088,
+        "impressions": 206
+      },
+      "duckdb": {
+        "impressions": 206,
+        "clicks": 25,
+        "conversions": 8,
+        "ctr": 0.12135922330097088
+      }
+    },
+    {
+      "request": [
+        "campaign-0",
+        0,
+        864000000
+      ],
+      "engine": {
+        "clicks": 7519,
+        "conversions": 1758,
+        "ctr": 0.1567111296373489,
+        "impressions": 47980
+      },
+      "duckdb": {
+        "impressions": 47980,
+        "clicks": 7519,
+        "conversions": 1758,
+        "ctr": 0.1567111296373489
+      }
+    },
+    {
+      "request": [
+        "campaign-7",
+        298440000,
+        298740000
+      ],
+      "engine": {
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.10714285714285714,
+        "impressions": 28
+      },
+      "duckdb": {
+        "impressions": 28,
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.10714285714285714
+      }
+    },
+    {
+      "request": [
+        "campaign-7",
+        49440000,
+        49740000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 2,
+        "ctr": 0.09090909090909091,
+        "impressions": 22
+      },
+      "duckdb": {
+        "impressions": 22,
+        "clicks": 2,
+        "conversions": 2,
+        "ctr": 0.09090909090909091
+      }
+    },
+    {
+      "request": [
+        "campaign-0",
+        192540000,
+        192840000
+      ],
+      "engine": {
+        "clicks": 0,
+        "conversions": 1,
+        "ctr": 0.0,
+        "impressions": 16
+      },
+      "duckdb": {
+        "impressions": 16,
+        "clicks": 0,
+        "conversions": 1,
+        "ctr": 0.0
+      }
+    },
+    {
+      "request": [
+        "campaign-2",
+        855720000,
+        856020000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 1,
+        "ctr": 0.10526315789473684,
+        "impressions": 19
+      },
+      "duckdb": {
+        "impressions": 19,
+        "clicks": 2,
+        "conversions": 1,
+        "ctr": 0.10526315789473684
+      }
+    },
+    {
+      "request": [
+        "campaign-1",
+        857640000,
+        857940000
+      ],
+      "engine": {
+        "clicks": 0,
+        "conversions": 2,
+        "ctr": 0.0,
+        "impressions": 10
+      },
+      "duckdb": {
+        "impressions": 10,
+        "clicks": 0,
+        "conversions": 2,
+        "ctr": 0.0
+      }
+    },
+    {
+      "request": [
+        "campaign-4",
+        213180000,
+        213480000
+      ],
+      "engine": {
+        "clicks": 4,
+        "conversions": 0,
+        "ctr": 0.36363636363636365,
+        "impressions": 11
+      },
+      "duckdb": {
+        "impressions": 11,
+        "clicks": 4,
+        "conversions": 0,
+        "ctr": 0.36363636363636365
+      }
+    },
+    {
+      "request": [
+        "campaign-3",
+        810840000,
+        811140000
+      ],
+      "engine": {
+        "clicks": 0,
+        "conversions": 0,
+        "ctr": 0.0,
+        "impressions": 20
+      },
+      "duckdb": {
+        "impressions": 20,
+        "clicks": 0,
+        "conversions": 0,
+        "ctr": 0.0
+      }
+    },
+    {
+      "request": [
+        "campaign-1",
+        725400000,
+        725700000
+      ],
+      "engine": {
+        "clicks": 3,
+        "conversions": 2,
+        "ctr": 0.23076923076923078,
+        "impressions": 13
+      },
+      "duckdb": {
+        "impressions": 13,
+        "clicks": 3,
+        "conversions": 2,
+        "ctr": 0.23076923076923078
+      }
+    },
+    {
+      "request": [
+        "campaign-0",
+        809400000,
+        813000000
+      ],
+      "engine": {
+        "clicks": 30,
+        "conversions": 9,
+        "ctr": 0.15306122448979592,
+        "impressions": 196
+      },
+      "duckdb": {
+        "impressions": 196,
+        "clicks": 30,
+        "conversions": 9,
+        "ctr": 0.15306122448979592
+      }
+    },
+    {
+      "request": [
+        "campaign-5",
+        0,
+        864000000
+      ],
+      "engine": {
+        "clicks": 7523,
+        "conversions": 1686,
+        "ctr": 0.15615335118417503,
+        "impressions": 48177
+      },
+      "duckdb": {
+        "impressions": 48177,
+        "clicks": 7523,
+        "conversions": 1686,
+        "ctr": 0.15615335118417503
+      }
+    },
+    {
+      "request": [
+        "campaign-5",
+        433140000,
+        433440000
+      ],
+      "engine": {
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.1875,
+        "impressions": 16
+      },
+      "duckdb": {
+        "impressions": 16,
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.1875
+      }
+    },
+    {
+      "request": [
+        "campaign-0",
+        1860000,
+        2160000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.11764705882352941,
+        "impressions": 17
+      },
+      "duckdb": {
+        "impressions": 17,
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.11764705882352941
+      }
+    },
+    {
+      "request": [
+        "campaign-7",
+        34020000,
+        34320000
+      ],
+      "engine": {
+        "clicks": 4,
+        "conversions": 1,
+        "ctr": 0.23529411764705882,
+        "impressions": 17
+      },
+      "duckdb": {
+        "impressions": 17,
+        "clicks": 4,
+        "conversions": 1,
+        "ctr": 0.23529411764705882
+      }
+    },
+    {
+      "request": [
+        "campaign-7",
+        59100000,
+        59400000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 1,
+        "ctr": 0.14285714285714285,
+        "impressions": 14
+      },
+      "duckdb": {
+        "impressions": 14,
+        "clicks": 2,
+        "conversions": 1,
+        "ctr": 0.14285714285714285
+      }
+    },
+    {
+      "request": [
+        "campaign-2",
+        440640000,
+        440940000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 1,
+        "ctr": 0.125,
+        "impressions": 16
+      },
+      "duckdb": {
+        "impressions": 16,
+        "clicks": 2,
+        "conversions": 1,
+        "ctr": 0.125
+      }
+    },
+    {
+      "request": [
+        "campaign-6",
+        105240000,
+        105540000
+      ],
+      "engine": {
+        "clicks": 6,
+        "conversions": 1,
+        "ctr": 0.3333333333333333,
+        "impressions": 18
+      },
+      "duckdb": {
+        "impressions": 18,
+        "clicks": 6,
+        "conversions": 1,
+        "ctr": 0.3333333333333333
+      }
+    },
+    {
+      "request": [
+        "campaign-0",
+        53640000,
+        53940000
+      ],
+      "engine": {
+        "clicks": 0,
+        "conversions": 1,
+        "ctr": 0.0,
+        "impressions": 10
+      },
+      "duckdb": {
+        "impressions": 10,
+        "clicks": 0,
+        "conversions": 1,
+        "ctr": 0.0
+      }
+    },
+    {
+      "request": [
+        "campaign-1",
+        512040000,
+        512340000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.16666666666666666,
+        "impressions": 12
+      },
+      "duckdb": {
+        "impressions": 12,
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.16666666666666666
+      }
+    },
+    {
+      "request": [
+        "campaign-7",
+        329100000,
+        332700000
+      ],
+      "engine": {
+        "clicks": 37,
+        "conversions": 8,
+        "ctr": 0.2,
+        "impressions": 185
+      },
+      "duckdb": {
+        "impressions": 185,
+        "clicks": 37,
+        "conversions": 8,
+        "ctr": 0.2
+      }
+    },
+    {
+      "request": [
+        "campaign-5",
+        0,
+        864000000
+      ],
+      "engine": {
+        "clicks": 7523,
+        "conversions": 1686,
+        "ctr": 0.15615335118417503,
+        "impressions": 48177
+      },
+      "duckdb": {
+        "impressions": 48177,
+        "clicks": 7523,
+        "conversions": 1686,
+        "ctr": 0.15615335118417503
+      }
+    },
+    {
+      "request": [
+        "campaign-5",
+        431040000,
+        431340000
+      ],
+      "engine": {
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.13636363636363635,
+        "impressions": 22
+      },
+      "duckdb": {
+        "impressions": 22,
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.13636363636363635
+      }
+    },
+    {
+      "request": [
+        "campaign-6",
+        815340000,
+        815640000
+      ],
+      "engine": {
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.23076923076923078,
+        "impressions": 13
+      },
+      "duckdb": {
+        "impressions": 13,
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.23076923076923078
+      }
+    },
+    {
+      "request": [
+        "campaign-3",
+        141720000,
+        142020000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 1,
+        "ctr": 0.1,
+        "impressions": 20
+      },
+      "duckdb": {
+        "impressions": 20,
+        "clicks": 2,
+        "conversions": 1,
+        "ctr": 0.1
+      }
+    },
+    {
+      "request": [
+        "campaign-5",
+        703200000,
+        703500000
+      ],
+      "engine": {
+        "clicks": 7,
+        "conversions": 0,
+        "ctr": 0.4117647058823529,
+        "impressions": 17
+      },
+      "duckdb": {
+        "impressions": 17,
+        "clicks": 7,
+        "conversions": 0,
+        "ctr": 0.4117647058823529
+      }
+    },
+    {
+      "request": [
+        "campaign-5",
+        310320000,
+        310620000
+      ],
+      "engine": {
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.08333333333333333,
+        "impressions": 12
+      },
+      "duckdb": {
+        "impressions": 12,
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.08333333333333333
+      }
+    },
+    {
+      "request": [
+        "campaign-6",
+        611940000,
+        612240000
+      ],
+      "engine": {
+        "clicks": 3,
+        "conversions": 2,
+        "ctr": 0.15789473684210525,
+        "impressions": 19
+      },
+      "duckdb": {
+        "impressions": 19,
+        "clicks": 3,
+        "conversions": 2,
+        "ctr": 0.15789473684210525
+      }
+    },
+    {
+      "request": [
+        "campaign-2",
+        29280000,
+        29580000
+      ],
+      "engine": {
+        "clicks": 1,
+        "conversions": 1,
+        "ctr": 0.05263157894736842,
+        "impressions": 19
+      },
+      "duckdb": {
+        "impressions": 19,
+        "clicks": 1,
+        "conversions": 1,
+        "ctr": 0.05263157894736842
+      }
+    },
+    {
+      "request": [
+        "campaign-7",
+        21360000,
+        21660000
+      ],
+      "engine": {
+        "clicks": 1,
+        "conversions": 1,
+        "ctr": 0.05,
+        "impressions": 20
+      },
+      "duckdb": {
+        "impressions": 20,
+        "clicks": 1,
+        "conversions": 1,
+        "ctr": 0.05
+      }
+    },
+    {
+      "request": [
+        "campaign-1",
+        604800000,
+        608400000
+      ],
+      "engine": {
+        "clicks": 29,
+        "conversions": 7,
+        "ctr": 0.1457286432160804,
+        "impressions": 199
+      },
+      "duckdb": {
+        "impressions": 199,
+        "clicks": 29,
+        "conversions": 7,
+        "ctr": 0.1457286432160804
+      }
+    },
+    {
+      "request": [
+        "campaign-0",
+        0,
+        864000000
+      ],
+      "engine": {
+        "clicks": 7519,
+        "conversions": 1758,
+        "ctr": 0.1567111296373489,
+        "impressions": 47980
+      },
+      "duckdb": {
+        "impressions": 47980,
+        "clicks": 7519,
+        "conversions": 1758,
+        "ctr": 0.1567111296373489
+      }
+    },
+    {
+      "request": [
+        "campaign-4",
+        266520000,
+        266820000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.13333333333333333,
+        "impressions": 15
+      },
+      "duckdb": {
+        "impressions": 15,
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.13333333333333333
+      }
+    },
+    {
+      "request": [
+        "campaign-1",
+        276360000,
+        276660000
+      ],
+      "engine": {
+        "clicks": 4,
+        "conversions": 0,
+        "ctr": 0.2857142857142857,
+        "impressions": 14
+      },
+      "duckdb": {
+        "impressions": 14,
+        "clicks": 4,
+        "conversions": 0,
+        "ctr": 0.2857142857142857
+      }
+    },
+    {
+      "request": [
+        "campaign-2",
+        179580000,
+        179880000
+      ],
+      "engine": {
+        "clicks": 5,
+        "conversions": 1,
+        "ctr": 0.35714285714285715,
+        "impressions": 14
+      },
+      "duckdb": {
+        "impressions": 14,
+        "clicks": 5,
+        "conversions": 1,
+        "ctr": 0.35714285714285715
+      }
+    },
+    {
+      "request": [
+        "campaign-2",
+        449580000,
+        449880000
+      ],
+      "engine": {
+        "clicks": 4,
+        "conversions": 1,
+        "ctr": 0.2857142857142857,
+        "impressions": 14
+      },
+      "duckdb": {
+        "impressions": 14,
+        "clicks": 4,
+        "conversions": 1,
+        "ctr": 0.2857142857142857
+      }
+    },
+    {
+      "request": [
+        "campaign-4",
+        134400000,
+        134700000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.11764705882352941,
+        "impressions": 17
+      },
+      "duckdb": {
+        "impressions": 17,
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.11764705882352941
+      }
+    },
+    {
+      "request": [
+        "campaign-5",
+        561420000,
+        561720000
+      ],
+      "engine": {
+        "clicks": 1,
+        "conversions": 1,
+        "ctr": 0.1,
+        "impressions": 10
+      },
+      "duckdb": {
+        "impressions": 10,
+        "clicks": 1,
+        "conversions": 1,
+        "ctr": 0.1
+      }
+    },
+    {
+      "request": [
+        "campaign-6",
+        387660000,
+        387960000
+      ],
+      "engine": {
+        "clicks": 1,
+        "conversions": 3,
+        "ctr": 0.06666666666666667,
+        "impressions": 15
+      },
+      "duckdb": {
+        "impressions": 15,
+        "clicks": 1,
+        "conversions": 3,
+        "ctr": 0.06666666666666667
+      }
+    },
+    {
+      "request": [
+        "campaign-6",
+        544380000,
+        544680000
+      ],
+      "engine": {
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.3,
+        "impressions": 10
+      },
+      "duckdb": {
+        "impressions": 10,
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.3
+      }
+    },
+    {
+      "request": [
+        "campaign-1",
+        174420000,
+        178020000
+      ],
+      "engine": {
+        "clicks": 24,
+        "conversions": 8,
+        "ctr": 0.12060301507537688,
+        "impressions": 199
+      },
+      "duckdb": {
+        "impressions": 199,
+        "clicks": 24,
+        "conversions": 8,
+        "ctr": 0.12060301507537688
+      }
+    },
+    {
+      "request": [
+        "campaign-0",
+        0,
+        864000000
+      ],
+      "engine": {
+        "clicks": 7519,
+        "conversions": 1758,
+        "ctr": 0.1567111296373489,
+        "impressions": 47980
+      },
+      "duckdb": {
+        "impressions": 47980,
+        "clicks": 7519,
+        "conversions": 1758,
+        "ctr": 0.1567111296373489
+      }
+    },
+    {
+      "request": [
+        "campaign-5",
+        291540000,
+        291840000
+      ],
+      "engine": {
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.3,
+        "impressions": 10
+      },
+      "duckdb": {
+        "impressions": 10,
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.3
+      }
+    },
+    {
+      "request": [
+        "campaign-1",
+        373140000,
+        373440000
+      ],
+      "engine": {
+        "clicks": 4,
+        "conversions": 0,
+        "ctr": 0.3076923076923077,
+        "impressions": 13
+      },
+      "duckdb": {
+        "impressions": 13,
+        "clicks": 4,
+        "conversions": 0,
+        "ctr": 0.3076923076923077
+      }
+    },
+    {
+      "request": [
+        "campaign-7",
+        247140000,
+        247440000
+      ],
+      "engine": {
+        "clicks": 7,
+        "conversions": 0,
+        "ctr": 0.4375,
+        "impressions": 16
+      },
+      "duckdb": {
+        "impressions": 16,
+        "clicks": 7,
+        "conversions": 0,
+        "ctr": 0.4375
+      }
+    },
+    {
+      "request": [
+        "campaign-1",
+        423300000,
+        423600000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.15384615384615385,
+        "impressions": 13
+      },
+      "duckdb": {
+        "impressions": 13,
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.15384615384615385
+      }
+    },
+    {
+      "request": [
+        "campaign-6",
+        610500000,
+        610800000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 1,
+        "ctr": 0.2,
+        "impressions": 10
+      },
+      "duckdb": {
+        "impressions": 10,
+        "clicks": 2,
+        "conversions": 1,
+        "ctr": 0.2
+      }
+    },
+    {
+      "request": [
+        "campaign-6",
+        221700000,
+        222000000
+      ],
+      "engine": {
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.041666666666666664,
+        "impressions": 24
+      },
+      "duckdb": {
+        "impressions": 24,
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.041666666666666664
+      }
+    },
+    {
+      "request": [
+        "campaign-3",
+        16320000,
+        16620000
+      ],
+      "engine": {
+        "clicks": 1,
+        "conversions": 1,
+        "ctr": 0.058823529411764705,
+        "impressions": 17
+      },
+      "duckdb": {
+        "impressions": 17,
+        "clicks": 1,
+        "conversions": 1,
+        "ctr": 0.058823529411764705
+      }
+    },
+    {
+      "request": [
+        "campaign-0",
+        332820000,
+        333120000
+      ],
+      "engine": {
+        "clicks": 6,
+        "conversions": 0,
+        "ctr": 0.3333333333333333,
+        "impressions": 18
+      },
+      "duckdb": {
+        "impressions": 18,
+        "clicks": 6,
+        "conversions": 0,
+        "ctr": 0.3333333333333333
+      }
+    },
+    {
+      "request": [
+        "campaign-7",
+        824460000,
+        828060000
+      ],
+      "engine": {
+        "clicks": 29,
+        "conversions": 6,
+        "ctr": 0.13488372093023257,
+        "impressions": 215
+      },
+      "duckdb": {
+        "impressions": 215,
+        "clicks": 29,
+        "conversions": 6,
+        "ctr": 0.13488372093023257
+      }
+    },
+    {
+      "request": [
+        "campaign-6",
+        0,
+        864000000
+      ],
+      "engine": {
+        "clicks": 7364,
+        "conversions": 1731,
+        "ctr": 0.152745224118977,
+        "impressions": 48211
+      },
+      "duckdb": {
+        "impressions": 48211,
+        "clicks": 7364,
+        "conversions": 1731,
+        "ctr": 0.152745224118977
+      }
+    },
+    {
+      "request": [
+        "campaign-0",
+        823620000,
+        823920000
+      ],
+      "engine": {
+        "clicks": 0,
+        "conversions": 0,
+        "ctr": 0.0,
+        "impressions": 20
+      },
+      "duckdb": {
+        "impressions": 20,
+        "clicks": 0,
+        "conversions": 0,
+        "ctr": 0.0
+      }
+    },
+    {
+      "request": [
+        "campaign-2",
+        825960000,
+        826260000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 1,
+        "ctr": 0.13333333333333333,
+        "impressions": 15
+      },
+      "duckdb": {
+        "impressions": 15,
+        "clicks": 2,
+        "conversions": 1,
+        "ctr": 0.13333333333333333
+      }
+    },
+    {
+      "request": [
+        "campaign-1",
+        144000000,
+        144300000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.11764705882352941,
+        "impressions": 17
+      },
+      "duckdb": {
+        "impressions": 17,
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.11764705882352941
+      }
+    },
+    {
+      "request": [
+        "campaign-0",
+        235440000,
+        235740000
+      ],
+      "engine": {
+        "clicks": 4,
+        "conversions": 0,
+        "ctr": 0.2222222222222222,
+        "impressions": 18
+      },
+      "duckdb": {
+        "impressions": 18,
+        "clicks": 4,
+        "conversions": 0,
+        "ctr": 0.2222222222222222
+      }
+    },
+    {
+      "request": [
+        "campaign-7",
+        532380000,
+        532680000
+      ],
+      "engine": {
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.1875,
+        "impressions": 16
+      },
+      "duckdb": {
+        "impressions": 16,
+        "clicks": 3,
+        "conversions": 0,
+        "ctr": 0.1875
+      }
+    },
+    {
+      "request": [
+        "campaign-3",
+        601080000,
+        601380000
+      ],
+      "engine": {
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.1111111111111111,
+        "impressions": 18
+      },
+      "duckdb": {
+        "impressions": 18,
+        "clicks": 2,
+        "conversions": 0,
+        "ctr": 0.1111111111111111
+      }
+    },
+    {
+      "request": [
+        "campaign-6",
+        697020000,
+        697320000
+      ],
+      "engine": {
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.05263157894736842,
+        "impressions": 19
+      },
+      "duckdb": {
+        "impressions": 19,
+        "clicks": 1,
+        "conversions": 0,
+        "ctr": 0.05263157894736842
+      }
+    },
+    {
+      "request": [
+        "campaign-6",
+        617940000,
+        618240000
+      ],
+      "engine": {
+        "clicks": 0,
+        "conversions": 0,
+        "ctr": 0.0,
+        "impressions": 24
+      },
+      "duckdb": {
+        "impressions": 24,
+        "clicks": 0,
+        "conversions": 0,
+        "ctr": 0.0
+      }
+    },
+    {
+      "request": [
+        "campaign-7",
+        518280000,
+        521880000
+      ],
+      "engine": {
+        "clicks": 43,
+        "conversions": 10,
+        "ctr": 0.20574162679425836,
+        "impressions": 209
+      },
+      "duckdb": {
+        "impressions": 209,
+        "clicks": 43,
+        "conversions": 10,
+        "ctr": 0.20574162679425836
+      }
+    },
+    {
+      "request": [
+        "campaign-6",
+        0,
+        864000000
+      ],
+      "engine": {
+        "clicks": 7364,
+        "conversions": 1731,
+        "ctr": 0.152745224118977,
+        "impressions": 48211
+      },
+      "duckdb": {
+        "impressions": 48211,
+        "clicks": 7364,
+        "conversions": 1731,
+        "ctr": 0.152745224118977
+      }
+    }
+  ],
+  "retry": {
+    "accepted": 0,
+    "conflicting": 1,
+    "duplicate": 1,
+    "invalid": 0,
+    "outcome": "committed",
+    "records": [
+      {
+        "line": 1,
+        "status": "duplicate"
+      },
+      {
+        "line": 2,
+        "status": "conflicting"
+      }
+    ]
+  }
+}

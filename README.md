@@ -28,9 +28,14 @@ the pinned dependencies installed, set `LEDGER_VERIFY_PYTHON`.
 |---|---|
 | Checkpoint publication added 404 KiB to peak process RSS, down from 44,776 KiB | Median of three samples on each release using the same WAL seeded with 500,000 inputs. [Profile](docs/V1_1_VERIFICATION.md#checkpoint-memory) |
 | 21 of 21 campaign windows matched DuckDB after five injected process kills | [v1.1 HTTP capture](docs/v1.1/http-capture.json) |
+| 1,655,186 accepted events in a 30-minute paced HTTP run | All 36,000 reads succeeded and 80 recovered windows matched DuckDB. [Sustained results](docs/V1_1_VERIFICATION.md#measured-30-minute-runs) |
 | v1.0 normal-load query p95 fell from 8.16 ms to 4.30 ms with concurrent reads on the reproduction machine | Median of three matched runs with identical WAL sync settings. [Baseline reproduction](docs/V1_1_VERIFICATION.md#v10-baseline) |
 
-Campaign Ledger ingests campaign events, counts impressions, clicks and conversions by minute, and keeps acknowledged events recoverable after a process crash. It includes a deterministic workload generator, an independent DuckDB reference, and reproducible baseline and optimized benchmarks.
+The HTTP and CLI paths validate events and consult the same exact ID index.
+The writer syncs accepted events to the WAL before publishing updated
+minute buckets to readers. Restart rebuilds the indexes from the latest
+checkpoint and later WAL records. See the
+[service architecture](docs/SERVICE_DESIGN.md) and [storage format](docs/STORAGE.md).
 
 ## Build and review in five minutes
 

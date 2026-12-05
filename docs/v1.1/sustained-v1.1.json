@@ -1,0 +1,83 @@
+{
+  "settings": {
+    "source_revision": "b98aa97+storage.cpp:f556715c737e9a6e9aa337600fa4a65c26b19c70",
+    "build": "GCC 14.2.0 C++20 Release (-O3 -DNDEBUG)",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "affinity_cpus": 9,
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "filesystem": "ext4 rw,nosuid,nodev,relatime",
+    "paced_seconds": 1800,
+    "seed": 1047,
+    "batch": 200,
+    "campaigns": 8,
+    "minutes": 14400,
+    "duplicate_probability": 0.08,
+    "late_probability": 0.12,
+    "write_requests_per_second": 5,
+    "read_requests_per_second": 20,
+    "write_workers": 3,
+    "read_workers": 5,
+    "http_threads": 16,
+    "pending_writes": 4,
+    "query_mix": "80% five-minute, 10% sixty-minute, 10% full range",
+    "wal_sync": "one per admitted request"
+  },
+  "writes": {
+    "statuses": {
+      "200": 9000
+    },
+    "successful_latency": {
+      "p50_ms": 4.426543,
+      "p95_ms": 9.134543,
+      "p99_ms": 25.469748
+    }
+  },
+  "reads": {
+    "statuses": {
+      "200": 36000
+    },
+    "successful_latency": {
+      "p50_ms": 0.760307,
+      "p95_ms": 3.575225,
+      "p99_ms": 10.332491
+    }
+  },
+  "offered_writes": 9000,
+  "admitted_writes": 9000,
+  "offered_records": 1800000,
+  "accepted_events": 1655186,
+  "accepted_events_per_paced_second": 919.5477777777778,
+  "duplicate_records": 144814,
+  "peak_rss_kib": 230616,
+  "final_storage": {
+    "seconds": 300.029,
+    "rss_kib": 230616,
+    "peak_rss_kib": 230616,
+    "wal_bytes": 80490606,
+    "checkpoint_bytes": 60606686,
+    "temporary_checkpoint_bytes": 0,
+    "checkpoints": 3,
+    "epoch": 5,
+    "run_seconds": 1814.959
+  },
+  "checkpoint_duration_us": [
+    98415,
+    203407,
+    318733,
+    387041,
+    465260,
+    673184
+  ],
+  "initial_ready_ms": 12.505584,
+  "midpoint_restart_ready_ms": 415.112983,
+  "final_restart_ready_ms": 1035.654616,
+  "verified_windows": 80,
+  "capacity": {
+    "limit_bytes": 16000,
+    "wal_bytes": 8162,
+    "first_accepted": 179,
+    "excess_status": 507,
+    "outcome": "rejected",
+    "duplicates_acknowledged": 200
+  }
+}

@@ -88,6 +88,11 @@ verifies the CRC with Python's zlib, restores the backup, and verifies
 duplicate and conflicting IDs against the original DuckDB totals. The
 rollback procedure is documented in [Operations](OPERATIONS.md#format-and-rollback).
 
+A separate rollback drill backed up the 500,000-input fixture with the v1.1
+CLI and restored it with the v1.0 CLI. The v1.0 HTTP service then returned
+the same counts as DuckDB on all 80 windows and distinguished an identical
+retry from a conflicting payload. [Rollback capture](v1.1/large-rollback.json)
+
 Run ThreadSanitizer and AddressSanitizer/UndefinedBehaviorSanitizer using
 the commands in [v1.0 verification](V1_VERIFICATION.md#release-checks).
 LeakSanitizer hit its ptrace restriction locally. The local ASan/UBSan
@@ -95,8 +100,17 @@ rerun used `detect_leaks=0`. CI retains normal leak checking.
 
 ## Sustained HTTP workload
 
-Run the current harness against each separately built binary using fresh
-output directories:
+From the candidate checkout with pinned Python dependencies installed,
+build the baseline and candidate separately, then run the same harness
+with fresh output directories.
+
+```sh
+git worktree add --detach ../campaign-ledger-v1 b98aa97cca23ae0268a8a40cac0d01f140738bb0
+cmake -S ../campaign-ledger-v1 -B build-v1 -DCMAKE_BUILD_TYPE=Release
+cmake --build build-v1 --parallel 2
+cmake -S . -B build-v11 -DCMAKE_BUILD_TYPE=Release
+cmake --build build-v11 --parallel 2
+```
 
 ```sh
 python scripts/sustained.py build-v1/campaign-ledger-http sustained-v1 \
@@ -116,3 +130,58 @@ WAL limit, then verifies that the preceding successful batch can still be
 retried. The harness compares 80 recovered windows with DuckDB and records
 raw timings, status counts, checkpoint durations, and time-series storage
 and memory samples.
+
+### Measured 30-minute runs
+
+Both binaries ran the same paced inputs on the same nine-CPU Linux environment.
+The benchmark sessions overlapped in wall time and shared storage. The timed
+HTTP and checkpoint observations describe the measured operating envelope.
+The repeated, identical-WAL profile above isolates the checkpoint memory change.
+
+| Sustained workload metric | v1.0 | v1.1 |
+|---|---:|---:|
+| Successful reads | 36,000 | 36,000 |
+| Admitted writes / offered writes | 9,000 / 9,000 | 9,000 / 9,000 |
+| Accepted events | 1,655,186 | 1,655,186 |
+| Accepted events per paced second | 919.5 | 919.5 |
+| Duplicate records | 144,814 | 144,814 |
+| Query p50 / p95 / p99 (ms) | 0.75 / 3.56 / 9.60 | 0.76 / 3.58 / 10.33 |
+| Write p50 / p95 / p99 (ms) | 4.42 / 8.70 / 23.07 | 4.43 / 9.13 / 25.47 |
+| Peak RSS during paced traffic (MiB) | 357.64 | 225.21 |
+| Final WAL size (MiB) | 76.76 | 76.76 |
+| Last published checkpoint size (MiB) | 57.80 | 57.80 |
+| First / last checkpoint (ms) | 106.70 / 863.43 | 98.42 / 673.18 |
+| Midpoint restart to readiness (ms) | 335.27 | 415.11 |
+| Final restart to readiness (ms) | 1114.48 | 1035.65 |
+| Query windows matching DuckDB after final restart | 80 / 80 | 80 / 80 |
+
+v1.1's observed write p99 was 2.40 ms higher and midpoint readiness was
+79.84 ms slower. These timings came from one sustained run per version.
+The profile result measures checkpoint memory separately.
+
+The sustained workload finished under the default WAL quota. In the separate
+16,000-byte quota checks, both versions returned HTTP 507 for the excess batch
+without changing the previous query result or WAL length. Both accepted the
+duplicate-only replay and reported all 200 records as duplicates. The exact
+ID index and retained WAL continue to grow with input size. These tests
+exercised process restart and the configured WAL quota on a single node.
+
+- v1.0 [summary](v1.1/sustained-v1.0.json) and [raw timings, resources, and oracle data](v1.1/sustained-v1.0-raw.json.gz).
+- v1.1 [summary](v1.1/sustained-v1.1.json) and [raw timings, resources, and oracle data](v1.1/sustained-v1.1-raw.json.gz).
+- The candidate binary was built from [`9398e22`](https://github.com/aahanaahir22/campaign-ledger/commit/9398e22a6006b44820826b7c0fdc5075b55a51cf).
+  The candidate summary records its checkpoint source's Git blob ID.
+
+## Public replay and local verification
+
+The [public replay](https://campaign-ledger-sepia.vercel.app/) loaded in a fresh
+Chromium context without credentials at a 390-pixel viewport. The test opened
+all six replay stages, selected the missing-campaign comparison, selected the
+overload benchmark, and fetched the raw public capture. There were no script
+errors or horizontal overflow. The previous deployment remains available as
+a Vercel rollback point.
+
+Local Release, ASan/UBSan with leak checking disabled, and TSan each passed
+all five CTest groups. `./scripts/verify-release.sh` also built a clean Release
+and repeated the real HTTP crash-and-retry run. The [implementation CI
+run](https://github.com/aahanaahir22/campaign-ledger/actions/runs/47534320137)
+also passed Release, default ASan/UBSan, TSan, and the Docker smoke test.

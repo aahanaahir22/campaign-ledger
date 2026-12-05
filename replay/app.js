@@ -26,7 +26,7 @@ function initialize() {
      metric: starting, unit: "accepted events",
      log: "POST /v1/events  (two batches)\n" + pretty(capture.initial)},
     {name: "Query", status: "PREVIOUS COMMIT", title: "Read while the next write is in flight",
-     description: "The capture pauses the second write before its WAL sync. A real HTTP query returns the previous committed snapshot, which matches DuckDB for the initial input.",
+     description: "The capture pauses the next write before its WAL sync. A real HTTP query returns the previous committed snapshot, which matches DuckDB for the initial input.",
      metric: capture.read_during_write.status, unit: "HTTP status during the pending write",
      log: "GET /v1/campaigns/campaign-0/metrics\n" + pretty(capture.read_during_write)},
     {name: "Crash", status: "PROCESS KILLED", warning: true, title: "Lose the HTTP response",
@@ -109,6 +109,7 @@ function initialize() {
   }
   campaign.value = "campaign-0";
   const windowOptions = {
+    "0,60000": "0–1 minute",
     "0,3600000": "0–60 minutes",
     "3600000,10800000": "60–180 minutes",
     "10800000,21600000": "180–360 minutes",
