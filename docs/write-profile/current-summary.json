@@ -1,0 +1,135 @@
+{
+  "metadata": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpus": 9,
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "filesystem": "ext4 rw,nosuid,nodev,relatime",
+    "seed": 1047,
+    "events": 36000,
+    "seed_events": 6000,
+    "campaigns": 8,
+    "minutes": 360,
+    "duplicate_probability": 0.08,
+    "late_probability": 0.12,
+    "batch": 200,
+    "queries": 600,
+    "runs": 5,
+    "loads": {
+      "normal": {
+        "write_workers": 3,
+        "read_workers": 5,
+        "pending": 4,
+        "http_threads": 16
+      },
+      "overload": {
+        "write_workers": 12,
+        "read_workers": 5,
+        "pending": 2,
+        "http_threads": 24
+      }
+    },
+    "build": "PR4 3d406b2, GCC 14.2 Release, phase tracing, current lookup",
+    "disk_index": true,
+    "wal_max_bytes": null,
+    "timing": "Loopback HTTP, new connection per request and one application WAL sync per admitted batch. The disk index commits its transaction before reply."
+  },
+  "median": {
+    "serial-normal": {
+      "http_error_rate": 0.0,
+      "accepted_events": 27645,
+      "accepted_events_per_second": 24757.579947518374,
+      "peak_rss_kib": 9456,
+      "wal_total_bytes": 1515557,
+      "wal_growth_bytes": 1267994,
+      "launch_ms": 14.699211,
+      "restart_ready_ms": 6.73805,
+      "verified_windows": 30,
+      "sync_us": 148802,
+      "query_lock_wait_us": 4709875,
+      "rollovers": 0,
+      "index_bytes": 1359872,
+      "reclaimed_bytes": 0,
+      "query": {
+        "p50_ms": 11.409803,
+        "p95_ms": 20.53962,
+        "p99_ms": 24.05135
+      },
+      "successful_write": {
+        "p50_ms": 19.552045,
+        "p95_ms": 25.444709,
+        "p99_ms": 65.358511
+      },
+      "write_status": {
+        "200": 150
+      },
+      "read_status": {
+        "200": 600
+      }
+    },
+    "concurrent-normal": {
+      "http_error_rate": 0.0,
+      "accepted_events": 27645,
+      "accepted_events_per_second": 26163.71530367676,
+      "peak_rss_kib": 9424,
+      "wal_total_bytes": 1515557,
+      "wal_growth_bytes": 1267994,
+      "launch_ms": 19.293164,
+      "restart_ready_ms": 7.478551,
+      "verified_windows": 30,
+      "sync_us": 171213,
+      "query_lock_wait_us": 505830,
+      "rollovers": 0,
+      "index_bytes": 1359872,
+      "reclaimed_bytes": 0,
+      "query": {
+        "p50_ms": 1.531131,
+        "p95_ms": 6.299836,
+        "p99_ms": 9.968982
+      },
+      "successful_write": {
+        "p50_ms": 19.85528,
+        "p95_ms": 28.890754,
+        "p99_ms": 35.26125
+      },
+      "write_status": {
+        "200": 150
+      },
+      "read_status": {
+        "200": 600
+      }
+    },
+    "concurrent-overload": {
+      "http_error_rate": 0.188,
+      "accepted_events": 1720,
+      "accepted_events_per_second": 8363.905270023477,
+      "peak_rss_kib": 10052,
+      "wal_total_bytes": 326303,
+      "wal_growth_bytes": 78740,
+      "launch_ms": 19.19044,
+      "restart_ready_ms": 7.657165,
+      "verified_windows": 30,
+      "sync_us": 10784,
+      "query_lock_wait_us": 104181,
+      "rollovers": 0,
+      "index_bytes": 307200,
+      "reclaimed_bytes": 0,
+      "query": {
+        "p50_ms": 1.27719,
+        "p95_ms": 6.377363,
+        "p99_ms": 9.539271
+      },
+      "successful_write": {
+        "p50_ms": 20.131479,
+        "p95_ms": 27.463818,
+        "p99_ms": 27.463818
+      },
+      "write_status": {
+        "200": 9,
+        "429": 141
+      },
+      "read_status": {
+        "200": 600
+      }
+    }
+  }
+}

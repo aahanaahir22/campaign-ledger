@@ -1,0 +1,93 @@
+{
+  "source_revision": "b6f558f1cc2adcc1620401b411402b2e0b47db9b",
+  "v1_revision": "b98aa97cca23ae0268a8a40cac0d01f140738bb0",
+  "pr4_baseline": "3d406b27561da98b4ef13ca6e4b068303305bdca",
+  "settings": {
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "cpus": 9,
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "seed": 1047,
+    "batch": 200,
+    "events": 36000,
+    "queries": 600,
+    "runs": 5,
+    "loads": {
+      "normal": {
+        "write_workers": 3,
+        "read_workers": 5,
+        "pending": 4,
+        "http_threads": 16
+      },
+      "overload": {
+        "write_workers": 12,
+        "read_workers": 5,
+        "pending": 2,
+        "http_threads": 24
+      }
+    },
+    "build": "PR4 3d406b2, GCC 14.2 Release, phase tracing, current lookup",
+    "filesystem": "ext4",
+    "cpu_limit_basis": "9 CPUs visible in process affinity; no cgroup CPU quota exposed"
+  },
+  "normal_read_p95_ms": {
+    "v1": 3.644885,
+    "current": 6.299836,
+    "reuse": 6.224703,
+    "rollover": 6.775571
+  },
+  "normal_write_p95_ms": {
+    "v1": 12.130963,
+    "current": 28.890754,
+    "reuse": 24.884313,
+    "rollover": 30.144269
+  },
+  "normal_classify_median_us": {
+    "current": 1540.5,
+    "reuse": 919.5,
+    "rollover": 897.0
+  },
+  "cold_medians": [
+    [
+      0,
+      "warm",
+      4.455,
+      5.036,
+      0.589
+    ],
+    [
+      0,
+      "file-evicted",
+      4.524,
+      4.915,
+      0.65
+    ],
+    [
+      25,
+      "warm",
+      5.09,
+      5.52,
+      0.814
+    ],
+    [
+      25,
+      "file-evicted",
+      4.93,
+      5.406,
+      0.901
+    ],
+    [
+      950,
+      "warm",
+      8.641,
+      8.996,
+      4.11
+    ],
+    [
+      950,
+      "file-evicted",
+      8.292,
+      8.757,
+      3.899
+    ]
+  ]
+}

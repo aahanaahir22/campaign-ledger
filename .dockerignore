@@ -10,3 +10,4 @@
 !third_party/**
 !scripts/
 !scripts/backup.py
+!scripts/store_tools.py

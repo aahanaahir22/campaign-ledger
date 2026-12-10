@@ -1,5 +1,6 @@
 #include "storage.hpp"
 
+#include <algorithm>
 #include <array>
 #include <charconv>
 #include <chrono>
@@ -20,6 +21,9 @@ constexpr std::string_view usage = R"(Usage:
   campaign-ledger --dir DIR query-many FILE [--timings]
   campaign-ledger --dir DIR checkpoint
   campaign-ledger --dir DIR stats
+  campaign-ledger --dir DIR init-v2
+  campaign-ledger --dir DIR export
+  campaign-ledger --dir DIR export-buckets
 )";
 
 void report_benchmark_memory() {
@@ -89,6 +93,7 @@ void ingest(ledger::Storage& storage, const std::string& filename, std::uint64_t
         ledger::fault_point("before-log-sync");
         storage.sync();
         ledger::fault_point("after-log-sync");
+        storage.publish_committed();
     };
     for_lines(filename, [&](const std::string& line, std::uint64_t number) {
         ledger::Record record;
@@ -99,7 +104,7 @@ void ingest(ledger::Storage& storage, const std::string& filename, std::uint64_t
             std::cerr << "line " << number << ": invalid: " << error.what() << '\n';
             return;
         }
-        switch (storage.state.classify(record)) {
+        switch (storage.classify(record)) {
             case ledger::Decision::duplicate:
                 ++duplicates;
                 return;
@@ -109,7 +114,7 @@ void ingest(ledger::Storage& storage, const std::string& filename, std::uint64_t
                 return;
             case ledger::Decision::accepted:
                 storage.append(record);
-                storage.state.apply(std::move(record));
+                storage.apply_before_sync(std::move(record));
                 if (++accepted % batch_size == 0) persist();
         }
     });
@@ -120,7 +125,7 @@ void ingest(ledger::Storage& storage, const std::string& filename, std::uint64_t
                       {"invalid", invalid}}.dump() << '\n';
 }
 
-void query_many(const ledger::State& state, const std::string& filename, bool timings) {
+void query_many(const ledger::Storage& storage, const std::string& filename, bool timings) {
     for_lines(filename, [&](const std::string& line, std::uint64_t number) {
         if (line.size() > ledger::max_line_bytes || line.find('\0') != std::string::npos) {
             throw std::invalid_argument("invalid query line " + std::to_string(number));
@@ -140,7 +145,7 @@ void query_many(const ledger::State& state, const std::string& filename, bool ti
         const auto start = integer(request[1].dump());
         const auto end = integer(request[2].dump());
         const auto before = Clock::now();
-        const auto counts = state.query(campaign, start, end);
+        const auto counts = storage.query(campaign, start, end);
         const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - before).count();
         auto response = ledger::result_json(counts);
         if (timings) response["query_ns"] = elapsed;
@@ -171,25 +176,35 @@ int main(int argc, char** argv) {
             }
             if (arg != argc || size <= 0) throw std::invalid_argument("ingest requires optional FILE and positive --batch-size");
             ledger::Storage storage(argv[2]);
-            ingest(storage, filename, static_cast<std::uint64_t>(size));
+            ingest(storage, filename, storage.disk_backed() ? std::min<std::uint64_t>(1000, size) : static_cast<std::uint64_t>(size));
         } else if (command == "query" && argc == 7) {
             const auto start = integer(argv[5]);
             const auto end = integer(argv[6]);
             ledger::validate_query(argv[4], start, end);
             const ledger::Storage storage(argv[2]);
-            std::cout << ledger::result_json(storage.state.query(argv[4], start, end)).dump() << '\n';
+            std::cout << ledger::result_json(storage.query(argv[4], start, end)).dump() << '\n';
         } else if (command == "query-many" && (argc == 5 || (argc == 6 && std::string_view(argv[5]) == "--timings"))) {
             const ledger::Storage storage(argv[2]);
-            query_many(storage.state, argv[4], argc == 6);
+            query_many(storage, argv[4], argc == 6);
         } else if (command == "checkpoint" && argc == 4) {
             ledger::Storage storage(argv[2]);
             storage.checkpoint();
-            std::cout << json{{"checkpointed", storage.state.events.size()}, {"log_bytes", storage.log_bytes()}}.dump() << '\n';
+            std::cout << json{{"checkpointed", storage.counts().events}, {"log_bytes", storage.log_bytes()}}.dump() << '\n';
         } else if (command == "stats" && argc == 4) {
             const ledger::Storage storage(argv[2]);
-            std::cout << json{{"unique_events", storage.state.events.size()}, {"campaigns", storage.state.buckets.size()},
-                              {"buckets", storage.state.bucket_count()}, {"log_bytes", storage.log_bytes()},
+            const auto counts = storage.counts();
+            std::cout << json{{"unique_events", counts.events}, {"campaigns", counts.campaigns},
+                              {"buckets", counts.buckets}, {"log_bytes", storage.log_bytes()},
                               {"replayed_events", storage.replayed()}, {"tail_bytes_removed", storage.tail_bytes_removed()}}.dump() << '\n';
+        } else if (command == "init-v2" && argc == 4) {
+            const ledger::Storage storage(argv[2], true);
+            std::cout << json{{"format", 2}}.dump() << '\n';
+        } else if (command == "export" && argc == 4) {
+            const ledger::Storage storage(argv[2]);
+            storage.export_events(std::cout);
+        } else if (command == "export-buckets" && argc == 4) {
+            const ledger::Storage storage(argv[2]);
+            storage.export_buckets(std::cout);
         } else {
             throw std::invalid_argument(std::string(usage));
         }

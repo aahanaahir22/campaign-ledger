@@ -27,6 +27,8 @@ struct Config {
     std::uint64_t wal_max = 256ULL << 20;
     bool behind_tls = false;
     bool serialize_reads = false;
+    bool disk_index = false;
+    std::uint64_t disk_reserve = 16ULL << 20;
 };
 
 template <class Integer>
@@ -45,6 +47,7 @@ Config config_from(int argc, char** argv) {
         const std::string_view option = argv[i];
         if (option == "--behind-tls") config.behind_tls = true;
         else if (option == "--serialize-reads") config.serialize_reads = true;
+        else if (option == "--disk-index") config.disk_index = true;
         else {
             if (++i == argc) throw std::invalid_argument("missing value for " + std::string(option));
             const std::string_view value = argv[i];
@@ -54,6 +57,7 @@ Config config_from(int argc, char** argv) {
             else if (option == "--threads") config.threads = integer<unsigned>(value, option);
             else if (option == "--pending-writes") config.pending = integer<unsigned>(value, option);
             else if (option == "--wal-max-bytes") config.wal_max = integer<std::uint64_t>(value, option);
+            else if (option == "--disk-reserve-bytes") config.disk_reserve = integer<std::uint64_t>(value, option);
             else throw std::invalid_argument("unknown option " + std::string(option));
         }
     }
@@ -161,7 +165,7 @@ int serve(const Config& config) {
     sigaddset(&signals, SIGUSR1);
     if (pthread_sigmask(SIG_BLOCK, &signals, nullptr) != 0) throw std::runtime_error("block process signals");
 
-    ledger::Service service(config.directory, config.wal_max, config.serialize_reads);
+    ledger::Service service(config.directory, config.wal_max, config.serialize_reads, config.disk_index, config.disk_reserve);
     std::atomic_uint pending{0};
     std::atomic_uint64_t overloaded{0};
     std::atomic_uint64_t rejected{0};
@@ -181,6 +185,7 @@ int serve(const Config& config) {
         }
         ledger::log_event({{"event", "http_rejected"}, {"status", response.status}});
     });
+    const bool profile_ingest = std::getenv("CAMPAIGN_LEDGER_PROFILE_INGEST") != nullptr;
     server.Post("/v1/events", [&](const httplib::Request& request, httplib::Response& response) {
         const auto started = Clock::now();
         if (!expected.empty() &&
@@ -196,8 +201,19 @@ int serve(const Config& config) {
                 send(response, 429, {{"error", "write queue is full"}, {"outcome", "rejected"}});
             } else {
                 int status = 500;
-                const auto result = service.ingest(request.body, status);
+                ledger::IngestProfile profile;
+                const auto result = service.ingest(request.body, status, profile_ingest ? &profile : nullptr);
+                const auto serialize_start = profile_ingest ? Clock::now() : Clock::time_point{};
                 send(response, status, result);
+                if (profile_ingest) {
+                    ledger::log_event({{"event", "ingest_phases"}, {"status", status},
+                        {"writer_wait_us", profile.writer_wait_us}, {"classification_us", profile.classification_us},
+                        {"wal_append_us", profile.wal_append_us}, {"wal_sync_us", profile.wal_sync_us},
+                        {"view_wait_us", profile.view_wait_us}, {"publish_us", profile.publish_us},
+                        {"sqlite_apply_us", profile.index.apply_us}, {"sqlite_commit_us", profile.index.commit_us},
+                        {"rollover_us", profile.rollover_us}, {"response_us", ledger::elapsed_us(serialize_start)},
+                        {"duplicate_only", profile.duplicate_only}});
+                }
             }
         }
         report("ingest", response.status, started, ingest_latency);
@@ -220,6 +236,10 @@ int serve(const Config& config) {
     });
     server.Get("/health/live", [](const httplib::Request&, httplib::Response& response) {
         send(response, 200, {{"status", "live"}});
+    });
+    server.Get("/health/read", [&](const httplib::Request&, httplib::Response& response) {
+        const bool readable = !stopping && service.readable();
+        send(response, readable ? 200 : 503, {{"status", readable ? "readable" : "not-readable"}});
     });
     server.Get("/health/ready", [&](const httplib::Request&, httplib::Response& response) {
         const bool ready = !stopping && service.ready();

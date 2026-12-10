@@ -25,10 +25,10 @@
         <p class="eyebrow">C++20 · Crash recovery case study</p>
         <h1 id="headline">The server crashed.<br><em>The campaign counts stayed correct.</em></h1>
         <p class="lead">Watch Campaign Ledger recover a synced write after the client loses its receipt.</p>
-        <div class="actions"><a class="primary" href="#replay-failure">Replay a real crash <span aria-hidden="true">↗</span></a><a href="#evidence">Inspect the evidence</a></div>
+        <div class="actions"><a class="primary" href="#replay-failure">Replay a real crash <span aria-hidden="true">↗</span></a><a href="technical.html">Technical write-up and evidence</a></div>
       </div>
       <aside class="summary" aria-label="Recorded failure at a glance">
-        <div class="summary-header"><span>COMMIT BOUNDARY</span><span class="recorded">● Recorded run</span></div>
+        <div class="summary-header"><span>COMMIT BOUNDARY</span><span class="recorded">● Recorded v1 run</span></div>
         <ol>
           <li><span class="mark">01</span><span>Write received</span><span class="tag">HTTP</span></li>
           <li><span class="mark">02</span><span>Events synced to disk</span><span class="tag">WAL</span></li>
@@ -38,7 +38,7 @@
       </aside>
     </section>
     <section class="section shell" id="replay" aria-labelledby="replay-title">
-      <p class="eyebrow">Recorded HTTP run</p>
+      <p class="eyebrow">Recorded HTTP run · v1</p>
       <h2 id="replay-title">Follow the write.</h2>
       <p id="load-state" role="status">Loading the capture. <a href="evidence/capture.json">Open raw data</a>.</p>
       <noscript><p>Open the <a href="evidence/capture.json">recorded JSON</a> to inspect the run.</p></noscript>

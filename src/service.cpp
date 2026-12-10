@@ -23,6 +23,7 @@ std::uint64_t elapsed_us(Clock::time_point from) {
 namespace {
 
 void hold_for_test(std::string_view point) {
+#ifdef LEDGER_TEST_HOOKS
     const char* selected = std::getenv("CAMPAIGN_LEDGER_TEST_HOLD_POINT");
     const char* prefix = std::getenv("CAMPAIGN_LEDGER_TEST_HOLD_PATH");
     if (!selected || !prefix || point != selected) return;
@@ -34,6 +35,9 @@ void hold_for_test(std::string_view point) {
         if (Clock::now() >= deadline) throw std::runtime_error("test synchronization expired");
         std::this_thread::sleep_for(std::chrono::milliseconds(2));
     }
+#else
+    (void)point;
+#endif
 }
 
 struct Input {
@@ -60,18 +64,19 @@ std::vector<Input> parse_inputs(std::string_view body) {
 
 } // namespace
 
-Service::Service(const std::filesystem::path& path, std::uint64_t wal_limit, bool serialize_reads)
-    : storage_(path), limit_(wal_limit), serialize_reads_(serialize_reads),
+Service::Service(const std::filesystem::path& path, std::uint64_t wal_limit, bool serialize_reads, bool initialize_disk,
+                 std::uint64_t disk_reserve)
+    : storage_(path, initialize_disk), limit_(wal_limit), serialize_reads_(serialize_reads), disk_reserve_(disk_reserve),
       recovery_us_([this] {
           storage_.sync();
           return elapsed_us(opened_);
-      }()), wal_bytes_(storage_.log_bytes()) {
+      }()), wal_bytes_(storage_.log_bytes()), index_bytes_(storage_.index_bytes()) {
     log_event({{"event", "recovered"}, {"wal_bytes", storage_.log_bytes()},
                {"replayed", storage_.replayed()}, {"tail_repaired_bytes", storage_.tail_bytes_removed()},
                {"recovery_us", recovery_us_}});
 }
 
-nlohmann::json Service::ingest(std::string_view body, int& status) {
+nlohmann::json Service::ingest(std::string_view body, int& status, IngestProfile* profile) {
     std::vector<Input> inputs;
     try {
         inputs = parse_inputs(body);
@@ -84,12 +89,15 @@ nlohmann::json Service::ingest(std::string_view body, int& status) {
         return {{"error", "empty batch"}, {"outcome", "rejected"}};
     }
 
+    const auto writer_start = profile ? Clock::now() : Clock::time_point{};
     std::unique_lock writer(writer_);
+    if (profile) profile->writer_wait_us = elapsed_us(writer_start);
     if (!healthy_) {
         status = 503;
         return {{"error", "writes unavailable"}, {"outcome", "rejected"}};
     }
 
+    const auto classification_start = profile ? Clock::now() : Clock::time_point{};
     std::vector<Record> pending;
     std::unordered_map<std::string, std::size_t> positions;
     nlohmann::json results = nlohmann::json::array();
@@ -106,7 +114,7 @@ nlohmann::json Service::ingest(std::string_view body, int& status) {
             }
 
             auto& record = *input.record;
-            auto decision = storage_.state.classify(record);
+            auto decision = storage_.classify(record);
             if (const auto position = positions.find(record.id); position != positions.end()) {
                 decision = pending[position->second].event == record.event ? Decision::duplicate : Decision::conflict;
             }
@@ -126,26 +134,73 @@ nlohmann::json Service::ingest(std::string_view body, int& status) {
             }
         }
     }
+    if (profile) {
+        profile->classification_us = elapsed_us(classification_start);
+        profile->duplicate_only = pending.empty() && duplicates == inputs.size();
+    }
+    if (new_bytes && storage_.disk_backed()) {
+        try {
+            if (!storage_.has_disk_headroom(new_bytes, pending.size(), disk_reserve_)) {
+                status = 507;
+                return {{"error", "volume reserve would be exceeded"}, {"outcome", "rejected"}};
+            }
+        } catch (const std::exception& error) {
+            healthy_ = false;
+            log_event({{"event", "storage_failure"}, {"operation", "capacity_check"}, {"error", error.what()}});
+            status = 503;
+            return {{"error", "storage failure before append"}, {"outcome", "rejected"}};
+        }
+    }
+    const auto fits = [this, new_bytes] {
+        return storage_.log_bytes() < limit_ && new_bytes <= limit_ - storage_.log_bytes();
+    };
+    if (new_bytes && !fits() && storage_.disk_backed() &&
+        limit_ > storage_.initial_log_bytes() && new_bytes <= limit_ - storage_.initial_log_bytes()) {
+        try {
+            const auto rotation_start = profile ? Clock::now() : Clock::time_point{};
+            std::unique_lock view(readers_);
+            storage_.checkpoint();
+            if (profile) profile->rollover_us = elapsed_us(rotation_start);
+            wal_bytes_ = storage_.log_bytes();
+            reclaimed_bytes_ = storage_.reclaimed_bytes();
+            ++checkpoints_;
+        } catch (const std::exception& error) {
+            healthy_ = false;
+            log_event({{"event", "storage_failure"}, {"operation", "segment_rotation"}, {"error", error.what()}});
+            status = 503;
+            return {{"error", "storage failure before append"}, {"outcome", "rejected"}};
+        }
+    }
     if (new_bytes != 0 && (storage_.log_bytes() >= limit_ || new_bytes > limit_ - storage_.log_bytes())) {
         status = 507;
         return {{"error", "WAL limit would be exceeded"}, {"outcome", "rejected"}};
     }
 
     try {
+        hold_for_test("before-append");
+        const auto append_start = profile ? Clock::now() : Clock::time_point{};
         for (const auto& record : pending) storage_.append(record);
+        if (profile) profile->wal_append_us = elapsed_us(append_start);
         fault_point("before-log-sync");
         hold_for_test("before-sync");
         const auto begin = Clock::now();
         storage_.sync();
-        sync_us_ += elapsed_us(begin);
+        const auto sync_time = elapsed_us(begin);
+        sync_us_ += sync_time;
+        if (profile) profile->wal_sync_us = sync_time;
         ++sync_count_;
         fault_point("after-log-sync");
         {
             // Keep the previous view readable during disk I/O. Publish the batch
             // under one exclusive guard, after the WAL durability boundary.
+            const auto view_start = profile ? Clock::now() : Clock::time_point{};
             std::unique_lock view(readers_);
+            if (profile) profile->view_wait_us = elapsed_us(view_start);
+            const auto publish_start = profile ? Clock::now() : Clock::time_point{};
             try {
-                for (auto& record : pending) storage_.state.apply(std::move(record));
+                storage_.publish_committed(pending, profile ? &profile->index : nullptr);
+                index_bytes_ = storage_.index_bytes();
+                if (profile) profile->publish_us = elapsed_us(publish_start);
             } catch (...) {
                 healthy_ = false;
                 throw;
@@ -177,7 +232,7 @@ nlohmann::json Service::query(const std::string& campaign, std::int64_t start, s
     std::shared_lock view(readers_);
     query_wait_us_ += elapsed_us(begin);
     if (!healthy_) throw std::runtime_error("committed view unavailable");
-    return result_json(storage_.state.query(campaign, start, end));
+    return result_json(storage_.query(campaign, start, end));
 }
 
 std::string Service::metrics() const {
@@ -191,6 +246,8 @@ std::string Service::metrics() const {
         << "campaign_ledger_wal_sync_microseconds_total " << sync_us_ << '\n'
         << "campaign_ledger_wal_sync_total " << sync_count_ << '\n'
         << "campaign_ledger_query_lock_wait_microseconds_total " << query_wait_us_ << '\n'
+        << "campaign_ledger_index_bytes " << index_bytes_ << '\n'
+        << "campaign_ledger_wal_reclaimed_bytes_total " << reclaimed_bytes_ << '\n'
         << "campaign_ledger_checkpoints_total " << checkpoints_ << '\n';
     return out.str();
 }
@@ -203,7 +260,13 @@ void Service::checkpoint() {
         // The writer guard serializes checkpointing with mutation. Query threads
         // only read the same state and can continue throughout checkpoint I/O.
         hold_for_test("checkpoint");
+        // v2 changes index metadata during rotation. Exclude query handlers
+        // from the SQLite connection for the duration of that transaction.
+        std::unique_lock view(readers_, std::defer_lock);
+        if (storage_.disk_backed()) view.lock();
         storage_.checkpoint();
+        wal_bytes_ = storage_.log_bytes();
+        reclaimed_bytes_ = storage_.reclaimed_bytes();
         ++checkpoints_;
         log_event({{"event", "checkpoint"}, {"duration_us", elapsed_us(start)}});
     } catch (const std::exception& error) {

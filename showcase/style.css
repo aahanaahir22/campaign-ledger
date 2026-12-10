@@ -63,3 +63,13 @@ footer{border-top:1px solid var(--edge);color:var(--muted)}
 @media(max-width:610px){.shell{width:calc(100% - 28px)}.workbench{grid-template-columns:1fr}.site-header{flex-wrap:wrap;padding:12px 0}.site-header nav{gap:14px}.section{padding:32px 0}#steps{display:flex;overflow:auto;padding:4px}#steps a{white-space:nowrap}.tag{font-size:.62rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{body,.summary,.frame,.architecture article{color:#101713;background:white}a,h1 em,.eyebrow,.stat strong,#step-description,.note,.architecture p,details p{color:#153c23}.site-header nav,.step-actions,.actions{display:none}}
+
+.commit-path{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;padding:0;list-style:none;counter-reset:commit;margin:24px 0}
+.commit-path li{counter-increment:commit;border:1px solid var(--edge);border-radius:8px;padding:12px;color:var(--green)}
+.commit-path li::before{content:counter(commit,decimal-leading-zero);display:block;color:var(--muted);font:600 .75rem var(--mono);margin-bottom:6px}
+.commit-path .failure{color:var(--amber)}
+#measurements p,.evidence-table + p{margin-bottom:14px}
+.evidence-table{border-collapse:collapse;width:100%;text-align:left;margin-bottom:16px}
+.evidence-table :is(th,td){padding:12px 8px;vertical-align:top;border-bottom:1px solid var(--edge)}
+.evidence-table th{min-width:88px}
+.evidence-table td a{display:inline-block;line-height:1.75}
