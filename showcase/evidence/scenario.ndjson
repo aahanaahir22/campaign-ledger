@@ -1,0 +1,4 @@
+{"event_id":"showcase-1","campaign_id":"winter-launch","event_type":"impression","event_time_ms":1000}
+{"event_id":"showcase-2","campaign_id":"winter-launch","event_type":"impression","event_time_ms":2000}
+{"event_id":"showcase-3","campaign_id":"winter-launch","event_type":"click","event_time_ms":3000}
+{"event_id":"showcase-4","campaign_id":"winter-launch","event_type":"conversion","event_time_ms":4000}

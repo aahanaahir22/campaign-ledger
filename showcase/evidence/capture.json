@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "mode": "recorded_http",
+  "revision": "b98aa97cca23ae0268a8a40cac0d01f140738bb0",
+  "captured_at_utc": "2026-12-10T15:22:26+00:00",
+  "window": [
+    "winter-launch",
+    0,
+    60000
+  ],
+  "initial_receipt": {
+    "accepted": 1,
+    "conflicting": 0,
+    "duplicate": 0,
+    "invalid": 0,
+    "outcome": "committed",
+    "records": [
+      {
+        "line": 1,
+        "status": "accepted"
+      }
+    ]
+  },
+  "before": {
+    "clicks": 0,
+    "conversions": 0,
+    "ctr": 0.0,
+    "impressions": 1
+  },
+  "crash": {
+    "stage": "after-log-sync",
+    "client": "connection closed without a response",
+    "exit_code": -9,
+    "signal": "SIGKILL"
+  },
+  "recovered": {
+    "clicks": 1,
+    "conversions": 1,
+    "ctr": 0.5,
+    "impressions": 2
+  },
+  "retry": {
+    "accepted": 0,
+    "conflicting": 0,
+    "duplicate": 3,
+    "invalid": 0,
+    "outcome": "committed",
+    "records": [
+      {
+        "line": 1,
+        "status": "duplicate"
+      },
+      {
+        "line": 2,
+        "status": "duplicate"
+      },
+      {
+        "line": 3,
+        "status": "duplicate"
+      }
+    ]
+  },
+  "after": {
+    "clicks": 1,
+    "conversions": 1,
+    "ctr": 0.5,
+    "impressions": 2
+  },
+  "duckdb": {
+    "impressions": 2,
+    "clicks": 1,
+    "conversions": 1,
+    "ctr": 0.5
+  },
+  "logs": {
+    "initial.log": [
+      {
+        "event": "recovered",
+        "recovery_us": 223,
+        "replayed": 0,
+        "tail_repaired_bytes": 0,
+        "wal_bytes": 24
+      }
+    ],
+    "crash.log": [
+      {
+        "event": "recovered",
+        "recovery_us": 91,
+        "replayed": 1,
+        "tail_repaired_bytes": 0,
+        "wal_bytes": 72
+      }
+    ],
+    "recovery.log": [
+      {
+        "event": "recovered",
+        "recovery_us": 77,
+        "replayed": 4,
+        "tail_repaired_bytes": 0,
+        "wal_bytes": 216
+      }
+    ]
+  }
+}

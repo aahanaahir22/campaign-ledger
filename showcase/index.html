@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Replay a real C++ service crash and see campaign counts recover and match DuckDB.">
+  <meta property="og:title" content="Campaign Ledger · Replay a real crash">
+  <meta property="og:description" content="One lost receipt. Three safe retries. Campaign counts that match DuckDB.">
+  <meta property="og:type" content="website">
+  <title>Campaign Ledger · Replay a real crash</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="replay.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header shell">
+    <a class="brand" href="./"><img src="icon.svg" width="32" height="32" alt="">Campaign Ledger</a>
+    <nav aria-label="Main"><a href="#architecture">Architecture</a><a href="#evidence">Evidence</a></nav>
+  </header>
+  <main id="main">
+    <section class="hero shell" aria-labelledby="headline">
+      <div>
+        <p class="eyebrow">C++20 · Crash recovery case study</p>
+        <h1 id="headline">The server crashed.<br><em>The campaign counts stayed correct.</em></h1>
+        <p class="lead">Watch Campaign Ledger recover a synced write after the client loses its receipt.</p>
+        <div class="actions"><a class="primary" href="#replay-failure">Replay a real crash <span aria-hidden="true">↗</span></a><a href="#evidence">Inspect the evidence</a></div>
+      </div>
+      <aside class="summary" aria-label="Recorded failure at a glance">
+        <div class="summary-header"><span>COMMIT BOUNDARY</span><span class="recorded">● Recorded run</span></div>
+        <ol>
+          <li><span class="mark">01</span><span>Write received</span><span class="tag">HTTP</span></li>
+          <li><span class="mark">02</span><span>Events synced to disk</span><span class="tag">WAL</span></li>
+          <li class="incident"><span class="mark">03</span><span>Process killed before reply</span><span class="tag">SIGKILL</span></li>
+          <li><span class="mark">04</span><span>Counts recovered and verified</span><span class="tag">DuckDB</span></li>
+        </ol>
+      </aside>
+    </section>
+    <section class="section shell" id="replay" aria-labelledby="replay-title">
+      <p class="eyebrow">Recorded HTTP run</p>
+      <h2 id="replay-title">Follow the write.</h2>
+      <p id="load-state" role="status">Loading the capture. <a href="evidence/capture.json">Open raw data</a>.</p>
+      <noscript><p>Open the <a href="evidence/capture.json">recorded JSON</a> to inspect the run.</p></noscript>
+      <div id="workbench" class="workbench" hidden>
+        <nav id="steps" aria-label="Replay steps"></nav>
+        <article class="frame" aria-labelledby="step-title">
+          <p class="eyebrow" id="step-label"></p>
+          <h3 id="step-title"></h3>
+          <p id="step-description"></p>
+          <div class="stats" id="step-stats"></div>
+          <details><summary id="details-title">Inspect raw response</summary><pre id="receipt" tabindex="0"></pre></details>
+          <div class="step-actions"><button id="previous" type="button">Previous</button><span id="step-count"></span><button id="next" type="button">Next step</button></div>
+        </article>
+      </div>
+      <p id="announcement" class="sr-only" role="status"></p>
+    </section>
+    <section class="section shell" id="architecture" aria-labelledby="architecture-title">
+      <p class="eyebrow">System design</p>
+      <h2 id="architecture-title">Where the guarantee comes from.</h2>
+      <div class="architecture">
+        <article><h3>01 · Sync before reply</h3><p>The service appends accepted events to the write-ahead log and syncs it before publishing counts and returning the receipt.</p></article>
+        <article><h3>02 · Replay on restart</h3><p>The service rebuilds its committed view from the checkpoint and log. A client with a lost receipt retries the same IDs and payloads.</p></article>
+        <article><h3>03 · Count each ID once</h3><p>An identical retry increments the duplicate counter. A changed payload conflicts and preserves the first event.</p></article>
+      </div>
+      <p class="note">This capture demonstrates process failure on one Linux node with the filesystem intact. The fixture uses synthetic campaign events.</p>
+    </section>
+    <section class="section shell" id="evidence" aria-labelledby="evidence-title">
+      <p class="eyebrow">Reproduce</p>
+      <h2 id="evidence-title">Inspect the evidence.</h2>
+      <p id="provenance" class="note"></p>
+      <ul class="downloads">
+        <li><a href="evidence/capture.json">Focused crash capture <span>JSON</span></a></li>
+        <li><a href="evidence/scenario.ndjson">Exact synthetic input <span>NDJSON</span></a></li>
+        <li><a href="evidence/extended-v1.json">Extended v1 run <span>Five failures · 21 queries</span></a></li>
+        <li><a href="evidence/SHA256SUMS">Evidence checksums <span>SHA-256</span></a></li>
+      </ul>
+      <details>
+        <summary>Reproduce with the source checkout</summary>
+        <pre tabindex="0">python scripts/showcase_capture.py build/campaign-ledger-http \
+  --output /tmp/campaign-ledger-evidence \
+  --revision "$(git rev-parse HEAD)"</pre>
+        <p>Build the Linux C++ service and install the pinned Python requirements first. The capture script uses a temporary data directory and starts its own loopback processes.</p>
+      </details>
+    </section>
+  </main>
+  <footer class="shell"><span>Campaign Ledger</span><a href="https://github.com/aahanaahir22/campaign-ledger">Source repository</a></footer>
+</body>
+</html>
