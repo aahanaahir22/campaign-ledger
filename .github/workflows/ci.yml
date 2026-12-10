@@ -50,3 +50,30 @@ jobs:
           curl --fail 'http://127.0.0.1:8080/v1/campaigns/launch/metrics?start_ms=0&end_ms=60000' |
             python -c 'import json, sys; assert json.load(sys.stdin)["impressions"] == 1'
           docker stop ledger-ci
+      - name: Keep v2 receipts across container replacement
+        run: |
+          set -eu
+          docker volume create ledger-v2-ci
+          cleanup() {
+            docker logs ledger-v2-ci || true
+            docker rm -f ledger-v2-ci || true
+            docker volume rm ledger-v2-ci || true
+          }
+          trap cleanup EXIT
+          docker run -d --name ledger-v2-ci --network host -v ledger-v2-ci:/data \
+            campaign-ledger:ci --dir /data --port 8081 --disk-index
+          curl --fail --retry 10 --retry-connrefused http://127.0.0.1:8081/health/ready
+          event='{"event_id":"container-v2","campaign_id":"release","event_type":"impression","event_time_ms":0}'
+          printf '%s\n' "$event" |
+            curl --fail --data-binary @- http://127.0.0.1:8081/v1/events |
+            python -c 'import json, sys; assert json.load(sys.stdin)["accepted"] == 1'
+          docker stop ledger-v2-ci
+          docker rm ledger-v2-ci
+          docker run -d --name ledger-v2-ci --network host -v ledger-v2-ci:/data \
+            campaign-ledger:ci --dir /data --port 8081
+          curl --fail --retry 10 --retry-connrefused http://127.0.0.1:8081/health/ready
+          printf '%s\n' "$event" |
+            curl --fail --data-binary @- http://127.0.0.1:8081/v1/events |
+            python -c 'import json, sys; assert json.load(sys.stdin)["duplicate"] == 1'
+          curl --fail 'http://127.0.0.1:8081/v1/campaigns/release/metrics?start_ms=0&end_ms=60000' |
+            python -c 'import json, sys; assert json.load(sys.stdin)["impressions"] == 1'

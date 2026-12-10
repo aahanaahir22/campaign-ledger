@@ -1,6 +1,6 @@
 # v2 candidate evidence
 
-These are local Linux loopback measurements. The v1 executable was built from `b98aa97`. The v2 executable was built from the disk-store code accompanying this report. The raw runs and summaries record the selected workload, timings, statuses and environment. v1 ran three trials per mode and v2 ran five. These were separate passes in a shared executor. The table describes this comparison and carries no production latency guarantee.
+These are local Linux loopback measurements. The v1 executable was built from `b98aa97`. The v2 executable was built from the disk-store code in [`7c30f9a`](https://github.com/aahanaahir22/campaign-ledger/commit/7c30f9a3d21baff74471fa95120295ac9db2ba7c). The raw runs and summaries record the selected workload, timings, statuses and environment. v1 ran three trials per mode and v2 ran five. These were separate passes in a shared executor. The table describes this comparison and carries no production latency guarantee.
 
 | Concurrent normal load | v1 memory index | v2 disk index |
 |---|---:|---:|
@@ -21,4 +21,4 @@ In the capacity profile, 160,000 unique IDs produced a 46.8 MB SQLite index at 3
 
 ## Candidate release checks
 
-Release CTest passed six groups, including nine v2 process kills, exact retry behavior under concurrent submission, torn-tail recovery, corrupt-suffix rejection, migration without changing the original store, and logical equality after backup and restore. TSan passed all six locally. ASan/UBSan needs LeakSanitizer disabled in the ptrace-managed local executor. The container and its dependencies are defined in source, with the final hosted CI status required before tagging.
+Release CTest passed six groups, including nine v2 process kills, exact retry behavior under concurrent submission, torn-tail recovery, corrupt-suffix rejection, migration without changing the original store, and logical equality after backup and restore. TSan passed all six locally. ASan/UBSan needs LeakSanitizer disabled in the ptrace-managed local executor. Hosted Release, ASan/UBSan, TSan and container smoke checks passed on [the candidate workflow run](https://github.com/aahanaahir22/campaign-ledger/actions/runs/48583853263). A follow-up CI step also checks a v2 receipt across container replacement with the same volume.
