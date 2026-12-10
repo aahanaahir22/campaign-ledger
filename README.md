@@ -14,7 +14,7 @@ Campaign Ledger ingests campaign events, counts impressions, clicks and conversi
 
 ## Build and review in five minutes
 
-Use Linux with a C++20 compiler, Make or Ninja, CMake 3.20+, and Python 3.12. The pinned Python requirements provide the nlohmann/json headers and DuckDB. Run these commands from the repository root with a fresh build directory.
+Use Linux with a C++20 compiler, Make or Ninja, CMake 3.20+, SQLite 3.37+ development headers, and Python 3.12. The pinned Python requirements provide the nlohmann/json headers and DuckDB. Run these commands from the repository root with a fresh build directory.
 
 ```sh
 python3 -m venv .venv
@@ -104,6 +104,7 @@ against DuckDB. The [private browser walkthrough](https://campaign-ledger-sepia.
 replays the captured evidence. It also retains the earlier CLI walkthrough.
 
 - [HTTP API](docs/API.md)
+- [Disk-backed store candidate and migration](docs/DISK_STORE.md)
 - [Service architecture and concurrency](docs/SERVICE_DESIGN.md)
 - [Operations, Docker, backups, and rollback](docs/OPERATIONS.md)
 - [HTTP benchmarks](docs/HTTP_BENCHMARKS.md)

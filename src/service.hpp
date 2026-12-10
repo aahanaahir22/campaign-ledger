@@ -18,13 +18,14 @@ std::uint64_t elapsed_us(Clock::time_point from);
 
 class Service {
 public:
-    Service(const std::filesystem::path& path, std::uint64_t wal_limit, bool serialize_reads);
+    Service(const std::filesystem::path& path, std::uint64_t wal_limit, bool serialize_reads, bool initialize_disk, std::uint64_t disk_reserve);
     nlohmann::json ingest(std::string_view body, int& status);
     nlohmann::json query(const std::string& campaign, std::int64_t start, std::int64_t end) const;
     std::string metrics() const;
     void checkpoint();
 
-    bool ready() const { return healthy_.load() && wal_bytes_.load() < limit_; }
+    bool readable() const { return healthy_.load(); }
+    bool ready() const { return healthy_.load() && (storage_.disk_backed() ? limit_ > storage_.initial_log_bytes() : wal_bytes_.load() < limit_); }
 
 private:
     mutable std::mutex writer_;
@@ -34,6 +35,7 @@ private:
     std::atomic_bool healthy_{true};
     const std::uint64_t limit_;
     const bool serialize_reads_;
+    const std::uint64_t disk_reserve_;
     const std::uint64_t recovery_us_;
     std::atomic_uint64_t wal_bytes_;
     std::atomic_uint64_t accepted_{0};
@@ -44,6 +46,8 @@ private:
     std::atomic_uint64_t sync_count_{0};
     mutable std::atomic_uint64_t query_wait_us_{0};
     std::atomic_uint64_t checkpoints_{0};
+    std::atomic_uint64_t reclaimed_bytes_{0};
+    std::atomic_uint64_t index_bytes_;
 };
 
 } // namespace ledger

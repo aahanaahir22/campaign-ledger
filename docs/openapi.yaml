@@ -1,0 +1,119 @@
+openapi: 3.1.0
+info:
+  title: Campaign Ledger HTTP API
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8080
+paths:
+  /v1/events:
+    post:
+      summary: Ingest an ordered NDJSON batch
+      description: A 200 means the storage commit completed. Retry the same IDs and payload after a missing receipt or uncertain outcome.
+      security:
+        - {}
+        - WriteToken: []
+      requestBody:
+        required: true
+        description: One UTF-8 event object per line, up to 1 MiB, 1000 lines and 65536 bytes per line. A final newline is optional.
+        content:
+          application/x-ndjson:
+            schema:
+              type: string
+            example: |
+              {"event_id":"e1","campaign_id":"winter-launch","event_type":"impression","event_time_ms":0}
+      responses:
+        '200':
+          description: Committed batch with one result per submitted line.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '400': {description: Empty or rejected request}
+        '401': {description: Configured write token missing or invalid}
+        '413': {description: Request exceeds the input bounds}
+        '429':
+          description: Write admission is full. No events from this request were processed.
+          headers:
+            Retry-After:
+              schema: {type: integer, example: 1}
+        '503': {description: Storage unavailable. Inspect outcome for rejected or uncertain.}
+        '507': {description: Storage budget would be exceeded. No events from this request were processed.}
+  /v1/campaigns/{campaign}/metrics:
+    get:
+      summary: Read committed campaign totals
+      description: Half-open UTC minute window. CTR is the total clicks divided by total impressions, or null when impressions is zero.
+      parameters:
+        - name: campaign
+          in: path
+          required: true
+          description: URL-encoded campaign ID, 1 to 256 UTF-8 bytes.
+          schema: {type: string}
+        - name: start_ms
+          in: query
+          required: true
+          schema: {type: integer, format: int64, multipleOf: 60000}
+        - name: end_ms
+          in: query
+          required: true
+          schema: {type: integer, format: int64, multipleOf: 60000}
+      responses:
+        '200':
+          description: Committed window. An unknown campaign yields zero counts and null CTR.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [impressions, clicks, conversions, ctr]
+                properties:
+                  impressions: {type: integer, minimum: 0}
+                  clicks: {type: integer, minimum: 0}
+                  conversions: {type: integer, minimum: 0}
+                  ctr:
+                    type: [number, 'null']
+        '400': {description: Invalid or repeated bounds}
+        '503': {description: Committed view unavailable}
+  /health/live:
+    get:
+      responses:
+        '200': {description: Process responds}
+  /health/read:
+    get:
+      responses:
+        '200': {description: Committed view readable}
+        '503': {description: Committed view unavailable or stopping}
+  /health/ready:
+    get:
+      responses:
+        '200': {description: Service recovered and eligible to admit writes}
+        '503': {description: Service cannot admit writes}
+  /metrics:
+    get:
+      description: Operator network only.
+      responses:
+        '200':
+          description: Prometheus exposition
+          content:
+            text/plain:
+              schema: {type: string}
+components:
+  securitySchemes:
+    WriteToken: {type: http, scheme: bearer}
+  schemas:
+    Receipt:
+      type: object
+      required: [outcome, accepted, duplicate, conflicting, invalid, records]
+      properties:
+        outcome: {const: committed}
+        accepted: {type: integer, minimum: 0}
+        duplicate: {type: integer, minimum: 0}
+        conflicting: {type: integer, minimum: 0}
+        invalid: {type: integer, minimum: 0}
+        records:
+          type: array
+          items:
+            type: object
+            required: [line, status]
+            properties:
+              line: {type: integer, minimum: 1}
+              status: {enum: [accepted, duplicate, conflicting, invalid]}
+              error: {type: string}

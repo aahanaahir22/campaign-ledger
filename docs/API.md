@@ -1,5 +1,7 @@
 # HTTP API
 
+[OpenAPI contract](openapi.yaml) · [Disk-backed storage and migration](DISK_STORE.md)
+
 The server defaults to `127.0.0.1:8080`. The same data contract applies to the CLI
 and HTTP routes. The request body for ingestion is newline-delimited JSON. Each
 event ID and campaign ID is a UTF-8 string of 1–256 bytes. Query timestamps are

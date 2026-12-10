@@ -39,13 +39,15 @@ def histogram(samples):
             for p in (50, 95, 99)} if ordered else {f"p{p}_ms": None for p in (50, 95, 99)}
 
 
-def run(binary, root, batches, windows, mode, serialized):
+def run(binary, root, batches, windows, mode, serialized, disk_index):
     root.mkdir()
     data = root / "store"
     options = LOADS[mode]
     args = ["--threads", str(options["http_threads"]), "--pending-writes", str(options["pending"])]
     if serialized:
         args.append("--serialize-reads")
+    if disk_index:
+        args.append("--disk-index")
     before = time.monotonic_ns()
     with Server(binary, data, root / "http.log", *args) as server:
         launch_ms = (time.monotonic_ns() - before) / 1e6
@@ -129,6 +131,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--disk-index", action="store_true")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--build-description", required=True)
     args = parser.parse_args()
@@ -150,8 +153,8 @@ def main():
         "seed": SEED, "events": EVENTS, "seed_events": SEED_EVENTS,
         "campaigns": CAMPAIGNS, "minutes": MINUTES, "duplicate_probability": DUPLICATE_RATE,
         "late_probability": LATE_RATE, "batch": BATCH, "queries": QUERIES, "runs": args.runs,
-        "loads": LOADS, "build": args.build_description,
-        "timing": "Loopback HTTP with a new connection per request. Workloads use one WAL sync per admitted batch.",
+        "loads": LOADS, "build": args.build_description, "disk_index": args.disk_index,
+        "timing": "Loopback HTTP, new connection per request and one application WAL sync per admitted batch. The disk index commits its transaction before reply.",
     }
     runs = {"serial-normal": [], "concurrent-normal": [], "concurrent-overload": []}
     with tempfile.TemporaryDirectory(dir=args.output) as temporary:
@@ -159,7 +162,7 @@ def main():
             order = list(runs) if index % 2 == 0 else list(reversed(runs))
             for variant in order:
                 record = run(args.binary.resolve(), Path(temporary) / f"{variant}-{index}",
-                             batches, windows, variant.split("-")[1], variant.startswith("serial"))
+                             batches, windows, variant.split("-")[1], variant.startswith("serial"), args.disk_index)
                 runs[variant].append(record)
                 print(variant, index + 1, record["query"], record["write_status"], flush=True)
     summary = {}
