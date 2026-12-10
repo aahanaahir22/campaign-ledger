@@ -19,16 +19,16 @@ Reusing the prepared event lookup reduced median classification from **1.54 ms t
 
 ## Recovery
 
-Cold tests seeded 50,000 events, grew the index to 12.22 MiB, and crossed 49 rollovers. Each row below is the median of five new process starts. Warm trials read copied store files first. Target-file eviction used fsync and POSIX_FADV_DONTNEED on every copied store file. The kernel can retain pages. These runs do not represent a host-wide cache flush or a physical reboot.
+Cold tests seeded 50,000 events, grew the index to 12.22 MiB, and crossed 49 rollovers. Each row below is the median of five new process starts. Warm trials read copied store files first. Target-file eviction used fsync and POSIX_FADV_DONTNEED on every copied store file. After each restart the harness also compared the SHA-256 of the complete canonical event export against independently serialized input, verifying every expected event ID and payload. The kernel can retain pages. These runs do not represent a host-wide cache flush or a physical reboot.
 
 | Unapplied WAL frames | Cache treatment | Ready (ms) | First query (ms) | Startup recovery (ms) |
 |---:|---|---:|---:|---:|
-| 0 | warm | 5.055 | 5.640 | 0.724 |
-| 0 | file-evicted | 5.529 | 5.979 | 0.574 |
-| 25 | warm | 4.758 | 5.078 | 0.912 |
-| 25 | file-evicted | 5.306 | 5.695 | 0.937 |
-| 950 | warm | 7.759 | 8.112 | 4.164 |
-| 950 | file-evicted | 7.958 | 8.281 | 3.982 |
+| 0 | warm | 4.455 | 5.036 | 0.589 |
+| 0 | file-evicted | 4.524 | 4.915 | 0.650 |
+| 25 | warm | 5.090 | 5.520 | 0.814 |
+| 25 | file-evicted | 4.930 | 5.406 | 0.901 |
+| 950 | warm | 8.641 | 8.996 | 4.110 |
+| 950 | file-evicted | 8.292 | 8.757 | 3.899 |
 
 A separate disposable 32 MiB tmpfs returned actual ENOSPC during WAL append after admission. The service returned HTTP 503 with an uncertain result and quarantined queries. Restart recovered **7** complete frames and removed the torn tail. Retrying accepted **88** remaining events, and the next retry returned **95 duplicates**. The 10 acknowledged starter records were all present. A conflicting payload was rejected and all three windows matched DuckDB. The configured reserve test separately returned HTTP 507 and left reads available. This is a real filesystem allocation failure on tmpfs and a process-recovery test. Historical injected fsync EIO is a distinct failure mode.
 

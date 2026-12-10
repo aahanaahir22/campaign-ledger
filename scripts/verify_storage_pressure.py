@@ -2,9 +2,11 @@
 
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 import time
 from pathlib import Path
@@ -42,7 +44,22 @@ def startup(log):
                 if (row := json.loads(line)).get("event") == "recovered")
 
 
-def cold(http, root, trials):
+def expected_digest(body):
+    digest = hashlib.sha256()
+    for line in body.splitlines():
+        row = json.dumps(json.loads(line), sort_keys=True, separators=(",", ":"))
+        digest.update(row.encode() + b"\n")
+    return digest.hexdigest()
+
+
+def export_digest(cli, store):
+    with tempfile.TemporaryFile() as output:
+        subprocess.run([cli, "--dir", store, "export"], stdout=output, check=True, timeout=60)
+        output.seek(0)
+        return hashlib.file_digest(output, "sha256").hexdigest()
+
+
+def cold(http, cli, root, trials):
     seed = root / "seed"
     config = ("--disk-index", "--wal-max-bytes", "400000")
     acknowledged = events(0, 50000)
@@ -61,6 +78,7 @@ def cold(http, root, trials):
         if count:
             with Server(http, case, root / "failure.log", fault="after-log-sync") as server:
                 record_crash(server, "after-log-sync", lambda: server.ingest(tail))
+        canonical_digest = expected_digest(acknowledged + tail)
         for trial in range(trials):
             for mode in (("warm", "file-evicted") if trial % 2 == 0 else ("file-evicted", "warm")):
                 launch = root / "launch"
@@ -88,12 +106,14 @@ def cold(http, root, trials):
                         if payload:
                             status, receipt = server.ingest(payload)
                             assert status == 200 and receipt["duplicate"] == payload.count(b"\n")
+                assert export_digest(cli, launch) == canonical_digest
                 recovered = startup(log)
                 assert recovered["replayed"] == count, recovered
                 results.append({"mode": mode, "trial": trial + 1, "ready_us": ready_us,
                                 "first_query_us": first_query_us, "tail_frames": count,
                                 "tail_bytes": count * (25 + len("pressure") + len("pressure-000000000-") + 180),
-                                "recovery_us": recovered["recovery_us"], "checks": checks})
+                                "recovery_us": recovered["recovery_us"], "canonical_events_sha256": canonical_digest,
+                                "verified_event_ids": 50000 + count, "checks": checks})
                 shutil.rmtree(launch)
     return {"cache_method": "warm: read every store file; file-evicted: fsync + POSIX_FADV_DONTNEED on each copied store file; advisory, no host-wide cache flush",
             "seed_records": 50000, "index_bytes": metrics["campaign_ledger_index_bytes"],
@@ -167,11 +187,13 @@ def full(http, root, volume):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("http", type=Path)
+    parser.add_argument("--cli", type=Path, help="CLI executable, defaults to the HTTP binary’s sibling")
     parser.add_argument("--trials", type=int, default=5)
     parser.add_argument("--full-volume", type=Path, help="empty disposable bounded tmpfs mount")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
-        output = (full(args.http.resolve(), root, args.full_volume)
-                  if args.full_volume else cold(args.http.resolve(), root, args.trials))
+        http = args.http.resolve()
+        cli = args.cli.resolve() if args.cli else http.with_name("campaign-ledger")
+        output = full(http, root, args.full_volume) if args.full_volume else cold(http, cli, root, args.trials)
         print(json.dumps(output, indent=2))

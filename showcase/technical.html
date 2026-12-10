@@ -31,7 +31,7 @@
       <h2 id="measurements-title">Where v2 spends its time</h2>
       <p>In the fresh local comparison, normal-load write p95 was 12.13 ms for v1 and 28.89 ms for the current v2 candidate. Restart to readiness took 18.33 ms and 7.48 ms respectively. The largest measured write phases were waiting for the writer and the SQLite commit itself.</p>
       <p>Prepared-statement reuse cut median classification from 1.54 ms to 0.92 ms. The end-to-end write p95 trial ranges overlapped, so the candidate retains the simpler lookup. The raw phase samples and benchmark trials are available below.</p>
-      <p>The separate recovery run used 50,000 stored events and 49 WAL rollovers. Median readiness for target-file eviction trials was about 5.5 ms with an empty tail and 8.0 ms with 950 unapplied records. Those trials requested per-file cache eviction on Linux.</p>
+      <p>The separate recovery run used 50,000 stored events and 49 WAL rollovers. Median readiness for target-file eviction trials was about 4.5 ms with an empty tail and 8.3 ms with 950 unapplied records. Those trials requested per-file cache eviction on Linux. Every restart also verified the complete event export.</p>
       <p>A 32 MiB disposable filesystem reached zero free space after admission. The write returned an uncertain outcome. Seven complete events recovered and 88 were accepted on retry. Every tested campaign window matched DuckDB.</p>
     </section>
     <section class="section" aria-labelledby="evidence-title">

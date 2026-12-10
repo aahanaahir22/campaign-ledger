@@ -25,7 +25,9 @@
         "http_threads": 24
       }
     },
-    "build": "PR4 3d406b2, GCC 14.2 Release, phase tracing, current lookup"
+    "build": "PR4 3d406b2, GCC 14.2 Release, phase tracing, current lookup",
+    "filesystem": "ext4",
+    "cpu_limit_basis": "9 CPUs visible in process affinity; no cgroup CPU quota exposed"
   },
   "normal_read_p95_ms": {
     "v1": 3.644885,
@@ -48,44 +50,44 @@
     [
       0,
       "warm",
-      5.055,
-      5.64,
-      0.724
+      4.455,
+      5.036,
+      0.589
     ],
     [
       0,
       "file-evicted",
-      5.529,
-      5.979,
-      0.574
+      4.524,
+      4.915,
+      0.65
     ],
     [
       25,
       "warm",
-      4.758,
-      5.078,
-      0.912
+      5.09,
+      5.52,
+      0.814
     ],
     [
       25,
       "file-evicted",
-      5.306,
-      5.695,
-      0.937
+      4.93,
+      5.406,
+      0.901
     ],
     [
       950,
       "warm",
-      7.759,
-      8.112,
-      4.164
+      8.641,
+      8.996,
+      4.11
     ],
     [
       950,
       "file-evicted",
-      7.958,
-      8.281,
-      3.982
+      8.292,
+      8.757,
+      3.899
     ]
   ]
 }
