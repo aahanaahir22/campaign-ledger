@@ -1,6 +1,6 @@
 # Campaign Ledger
 
-[Replay a real crash](https://campaign-ledger-replay.vercel.app/) · [Reproduce the showcase](docs/SHOWCASE.md) · [v1.0 release notes](RELEASE-v1.0.md) · [HTTP benchmarks](docs/HTTP_BENCHMARKS.md)
+[Replay a real crash](https://campaign-ledger-replay.vercel.app/) · [Understand the architecture](#architecture) · [Reproduce the crash test](docs/SHOWCASE.md) · [Inspect benchmark and recovery evidence](docs/write-profile/README.md) · [v1.0 release notes](RELEASE-v1.0.md) · [HTTP benchmarks](docs/HTTP_BENCHMARKS.md)
 
 Campaign Ledger is a single-node C++20 analytics service for campaign events. Its HTTP and CLI interfaces share the same minute-level aggregation, event ID deduplication, and write-ahead log. The public demo replays a recorded crash and verifies the result against DuckDB.
 
@@ -100,7 +100,7 @@ python scripts/http_demo.py build/campaign-ledger-http --output http-evidence
 
 The HTTP demo runs its own processes and data on ephemeral ports. It captures
 five process kills, retries the affected input, and compares all 21 windows
-against DuckDB. The [private browser walkthrough](https://campaign-ledger-sepia.vercel.app/)
+against DuckDB. The [public browser walkthrough](https://campaign-ledger-replay.vercel.app/)
 replays the captured evidence. It also retains the earlier CLI walkthrough.
 
 - [HTTP API](docs/API.md)

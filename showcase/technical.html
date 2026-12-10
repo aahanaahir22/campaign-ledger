@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="The Campaign Ledger crash replay, benchmark and recovery evidence.">
+  <title>Technical evidence · Campaign Ledger</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header shell">
+    <a class="brand" href="./"><img src="icon.svg" width="32" height="32" alt="">Campaign Ledger</a>
+    <nav aria-label="Main"><a href="./#replay-failure">Replay a real crash</a><a href="#measurements">Measurements</a></nav>
+  </header>
+  <main id="main" class="shell">
+    <section class="section" aria-labelledby="intro">
+      <p class="eyebrow">Recorded v1 crash · Separate v2 candidate measurements</p>
+      <h1 id="intro">One write. One lost receipt.</h1>
+      <p class="lead">The client sent three events and lost its response. After restart, the original IDs were already present. Retrying them added zero events.</p>
+      <p>That works because Campaign Ledger syncs its write-ahead log before acknowledging a write and remembers each event’s original payload. A changed payload for the same ID conflicts. DuckDB independently aggregated the synthetic input and reproduced the recovered counts.</p>
+      <ol class="commit-path" aria-label="Recorded v1 write and recovery sequence">
+        <li>Receive events</li><li>Sync WAL</li><li class="failure">Process killed before reply</li><li>Replay on restart</li><li>Recover committed view</li>
+      </ol>
+      <p class="note">The v1 replay captures a local Linux process kill. The v2 candidate adds a durable SQLite transaction for event IDs, counts and the applied WAL position before acknowledgement.</p>
+    </section>
+    <section class="section" id="measurements" aria-labelledby="measurements-title">
+      <p class="eyebrow">Five trials per workload</p>
+      <h2 id="measurements-title">Where v2 spends its time</h2>
+      <p>In the fresh local comparison, normal-load write p95 was 12.13 ms for v1 and 28.89 ms for the current v2 candidate. Restart to readiness took 18.33 ms and 7.48 ms respectively. The largest measured write phases were waiting for the writer and the SQLite commit itself.</p>
+      <p>Prepared-statement reuse cut median classification from 1.54 ms to 0.92 ms. The end-to-end write p95 trial ranges overlapped, so the candidate retains the simpler lookup. The raw phase samples and benchmark trials are available below.</p>
+      <p>The separate recovery run used 50,000 stored events and 49 WAL rollovers. Median readiness for target-file eviction trials was about 5.5 ms with an empty tail and 8.0 ms with 950 unapplied records. Those trials requested per-file cache eviction on Linux.</p>
+      <p>A 32 MiB disposable filesystem reached zero free space after admission. The write returned an uncertain outcome. Seven complete events recovered and 88 were accepted on retry. Every tested campaign window matched DuckDB.</p>
+    </section>
+    <section class="section" aria-labelledby="evidence-title">
+      <p class="eyebrow">Download and reproduce</p>
+      <h2 id="evidence-title">Evidence behind each claim</h2>
+      <table class="evidence-table">
+        <thead><tr><th scope="col">Claim</th><th scope="col">Source</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Safe retry after a lost receipt</th><td><a href="evidence/scenario.ndjson">Exact input</a> · <a href="evidence/capture.json">Crash and retry capture</a></td></tr>
+          <tr><th scope="row">Independent query verification</th><td><a href="evidence/extended-v1.json">21 query windows</a> · <a href="./#evidence">Reproduction command</a></td></tr>
+          <tr><th scope="row">v2 write and restart trade-offs</th><td><a href="evidence/benchmark-summary.json">Versioned settings and results</a> · <a href="evidence/benchmark-trials.csv">Trial metrics</a> · <a href="evidence/write-phases.csv">Raw write phases</a> · <a href="evidence/duplicate-only.json">Duplicate-only samples</a></td></tr>
+          <tr><th scope="row">Recovery under storage pressure</th><td><a href="evidence/cold-start.json">30 restart trials</a> · <a href="evidence/full-volume.json">ENOSPC and reserve results</a></td></tr>
+        </tbody>
+      </table>
+      <p class="note">These captures use synthetic data. The recovery tests exercise process failure and filesystem allocation pressure on a single node.</p>
+      <p><a href="evidence/SHA256SUMS">Evidence checksums</a></p>
+    </section>
+  </main>
+  <footer class="shell"><span>Campaign Ledger</span><a href="./">Public crash replay</a></footer>
+</body>
+</html>
