@@ -395,15 +395,15 @@ void Storage::apply_before_sync(Record record) {
     if (!disk_) state.apply(std::move(record));
 }
 
-void Storage::publish_committed(std::vector<Record>& records) {
-    if (disk_) publish_committed();
+void Storage::publish_committed(std::vector<Record>& records, CommitProfile* profile) {
+    if (disk_) publish_committed(profile);
     else for (auto& record : records) state.apply(std::move(record));
 }
 
-void Storage::publish_committed() {
+void Storage::publish_committed(CommitProfile* profile) {
     if (!disk_ || pending_.empty()) return;
     fault_point("before-index-commit");
-    disk_->commit(pending_, {identity_, generation_, position_});
+    disk_->commit(pending_, {identity_, generation_, position_}, profile);
     fault_point("after-index-commit");
     pending_.clear();
     pending_positions_.clear();

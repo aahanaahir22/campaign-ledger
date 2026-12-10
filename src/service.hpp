@@ -16,10 +16,17 @@ constexpr std::size_t http_line_limit = 1000;
 void log_event(nlohmann::json entry);
 std::uint64_t elapsed_us(Clock::time_point from);
 
+struct IngestProfile {
+    std::uint64_t writer_wait_us{}, classification_us{}, wal_append_us{}, wal_sync_us{};
+    std::uint64_t view_wait_us{}, publish_us{}, rollover_us{}, response_us{};
+    bool duplicate_only{};
+    CommitProfile index;
+};
+
 class Service {
 public:
     Service(const std::filesystem::path& path, std::uint64_t wal_limit, bool serialize_reads, bool initialize_disk, std::uint64_t disk_reserve);
-    nlohmann::json ingest(std::string_view body, int& status);
+    nlohmann::json ingest(std::string_view body, int& status, IngestProfile* profile = nullptr);
     nlohmann::json query(const std::string& campaign, std::int64_t start, std::int64_t end) const;
     std::string metrics() const;
     void checkpoint();

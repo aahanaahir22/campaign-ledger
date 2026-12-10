@@ -185,6 +185,7 @@ int serve(const Config& config) {
         }
         ledger::log_event({{"event", "http_rejected"}, {"status", response.status}});
     });
+    const bool profile_ingest = std::getenv("CAMPAIGN_LEDGER_PROFILE_INGEST") != nullptr;
     server.Post("/v1/events", [&](const httplib::Request& request, httplib::Response& response) {
         const auto started = Clock::now();
         if (!expected.empty() &&
@@ -200,8 +201,19 @@ int serve(const Config& config) {
                 send(response, 429, {{"error", "write queue is full"}, {"outcome", "rejected"}});
             } else {
                 int status = 500;
-                const auto result = service.ingest(request.body, status);
+                ledger::IngestProfile profile;
+                const auto result = service.ingest(request.body, status, profile_ingest ? &profile : nullptr);
+                const auto serialize_start = profile_ingest ? Clock::now() : Clock::time_point{};
                 send(response, status, result);
+                if (profile_ingest) {
+                    ledger::log_event({{"event", "ingest_phases"}, {"status", status},
+                        {"writer_wait_us", profile.writer_wait_us}, {"classification_us", profile.classification_us},
+                        {"wal_append_us", profile.wal_append_us}, {"wal_sync_us", profile.wal_sync_us},
+                        {"view_wait_us", profile.view_wait_us}, {"publish_us", profile.publish_us},
+                        {"sqlite_apply_us", profile.index.apply_us}, {"sqlite_commit_us", profile.index.commit_us},
+                        {"rollover_us", profile.rollover_us}, {"response_us", ledger::elapsed_us(serialize_start)},
+                        {"duplicate_only", profile.duplicate_only}});
+                }
             }
         }
         report("ingest", response.status, started, ingest_latency);

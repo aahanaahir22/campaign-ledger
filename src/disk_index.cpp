@@ -1,5 +1,6 @@
 #include "disk_index.hpp"
 
+#include <chrono>
 #include <limits>
 #include <ostream>
 #include <stdexcept>
@@ -7,6 +8,12 @@
 
 namespace ledger {
 namespace {
+using Clock = std::chrono::steady_clock;
+std::uint64_t since(Clock::time_point start) {
+    return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(
+        Clock::now() - start).count());
+}
+
 
 [[noreturn]] void sql_error(sqlite3* db) {
     throw std::runtime_error(std::string("disk index: ") + sqlite3_errmsg(db));
@@ -137,7 +144,8 @@ Counts DiskIndex::query(const std::string& campaign, std::int64_t start, std::in
     return counts;
 }
 
-void DiskIndex::commit(std::span<const Record> records, const LogPosition& pos) {
+void DiskIndex::commit(std::span<const Record> records, const LogPosition& pos, CommitProfile* profile) {
+    const auto start = profile ? Clock::now() : Clock::time_point{};
     execute(db_, "BEGIN IMMEDIATE");
     try {
         Statement event(db_, "INSERT INTO events(id,campaign,type,ts) VALUES(?1,?2,?3,?4)");
@@ -160,7 +168,10 @@ void DiskIndex::commit(std::span<const Record> records, const LogPosition& pos) 
         position.bytes(3, pos.identity);
         position.run();
         if (sqlite3_changes(db_) != 1) throw std::runtime_error("missing or mismatched disk index identity");
+        if (profile) profile->apply_us = since(start);
+        const auto commit_start = profile ? Clock::now() : Clock::time_point{};
         execute(db_, "COMMIT");
+        if (profile) profile->commit_us = since(commit_start);
     } catch (...) {
         sqlite3_exec(db_, "ROLLBACK", nullptr, nullptr, nullptr);
         throw;

@@ -1,0 +1,91 @@
+--- a/src/disk_index.cpp
++++ b/src/disk_index.cpp
+@@ -1,6 +1,7 @@
+ #include "disk_index.hpp"
+ 
+ #include <chrono>
++#include <cstdlib>
+ #include <limits>
+ #include <ostream>
+ #include <stdexcept>
+@@ -13,6 +14,7 @@
+     return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(
+         Clock::now() - start).count());
+ }
++constexpr auto classify_sql = "SELECT campaign,type,ts FROM events WHERE id=?1";
+ 
+ 
+ [[noreturn]] void sql_error(sqlite3* db) {
+@@ -28,7 +30,14 @@
+     Statement(sqlite3* db, const char* sql) : db_(db) {
+         if (sqlite3_prepare_v2(db, sql, -1, &statement_, nullptr) != SQLITE_OK) sql_error(db);
+     }
+-    ~Statement() { sqlite3_finalize(statement_); }
++    Statement(sqlite3* db, sqlite3_stmt* cached) : db_(db), statement_(cached), owned_(false) {}
++    ~Statement() {
++        if (owned_) sqlite3_finalize(statement_);
++        else {
++            sqlite3_reset(statement_);
++            sqlite3_clear_bindings(statement_);
++        }
++    }
+     Statement(const Statement&) = delete;
+     Statement& operator=(const Statement&) = delete;
+ 
+@@ -64,6 +73,7 @@
+ private:
+     sqlite3* db_;
+     sqlite3_stmt* statement_{};
++    bool owned_{true};
+ };
+ 
+ std::int64_t signed_position(std::uint64_t value) {
+@@ -94,13 +104,19 @@
+                      "CREATE TABLE IF NOT EXISTS buckets(campaign BLOB NOT NULL, minute INTEGER NOT NULL,"
+                      "type INTEGER NOT NULL CHECK(type BETWEEN 0 AND 2), count INTEGER NOT NULL CHECK(count>0),"
+                      "PRIMARY KEY(campaign,minute,type)) STRICT, WITHOUT ROWID;");
++        if (std::getenv("CAMPAIGN_LEDGER_REUSE_CLASSIFY") &&
++            sqlite3_prepare_v2(db_, classify_sql, -1, &classify_statement_, nullptr) != SQLITE_OK) sql_error(db_);
+     } catch (...) {
++        sqlite3_finalize(classify_statement_);
+         sqlite3_close(db_);
+         throw;
+     }
+ }
+ 
+-DiskIndex::~DiskIndex() { sqlite3_close(db_); }
++DiskIndex::~DiskIndex() {
++    sqlite3_finalize(classify_statement_);
++    sqlite3_close(db_);
++}
+ 
+ std::optional<LogPosition> DiskIndex::position() const {
+     Statement select(db_, "SELECT identity,generation,offset FROM position WHERE id=1");
+@@ -117,7 +133,8 @@
+ }
+ 
+ Decision DiskIndex::classify(const Record& record) const {
+-    Statement select(db_, "SELECT campaign,type,ts FROM events WHERE id=?1");
++    // Storage has one writer. Queries use separate statements.
++    auto select = classify_statement_ ? Statement(db_, classify_statement_) : Statement(db_, classify_sql);
+     select.bytes(1, record.id);
+     if (!select.row()) return Decision::accepted;
+     return select.blob(0) == record.event.campaign &&
+--- a/src/disk_index.hpp
++++ b/src/disk_index.hpp
+@@ -7,6 +7,7 @@
+ #include <span>
+ 
+ struct sqlite3;
++struct sqlite3_stmt;
+ 
+ namespace ledger {
+ 
+@@ -45,6 +46,7 @@
+ 
+ private:
+     sqlite3* db_{};
++    sqlite3_stmt* classify_statement_{};
+ };
+ 
+ void write_event(std::ostream& output, const Record& record);

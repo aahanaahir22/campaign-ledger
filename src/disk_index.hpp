@@ -10,6 +10,11 @@ struct sqlite3;
 
 namespace ledger {
 
+struct CommitProfile {
+    std::uint64_t apply_us{};
+    std::uint64_t commit_us{};
+};
+
 struct LogPosition {
     std::string identity;
     std::uint64_t generation;
@@ -33,7 +38,7 @@ public:
     void initialize(const LogPosition& position);
     Decision classify(const Record& record) const;
     Counts query(const std::string& campaign, std::int64_t start, std::int64_t end) const;
-    void commit(std::span<const Record> records, const LogPosition& position);
+    void commit(std::span<const Record> records, const LogPosition& position, CommitProfile* profile = nullptr);
     StoreCounts counts() const;
     void export_events(std::ostream& output) const;
     void export_buckets(std::ostream& output) const;

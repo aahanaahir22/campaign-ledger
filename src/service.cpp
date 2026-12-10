@@ -76,7 +76,7 @@ Service::Service(const std::filesystem::path& path, std::uint64_t wal_limit, boo
                {"recovery_us", recovery_us_}});
 }
 
-nlohmann::json Service::ingest(std::string_view body, int& status) {
+nlohmann::json Service::ingest(std::string_view body, int& status, IngestProfile* profile) {
     std::vector<Input> inputs;
     try {
         inputs = parse_inputs(body);
@@ -89,12 +89,15 @@ nlohmann::json Service::ingest(std::string_view body, int& status) {
         return {{"error", "empty batch"}, {"outcome", "rejected"}};
     }
 
+    const auto writer_start = profile ? Clock::now() : Clock::time_point{};
     std::unique_lock writer(writer_);
+    if (profile) profile->writer_wait_us = elapsed_us(writer_start);
     if (!healthy_) {
         status = 503;
         return {{"error", "writes unavailable"}, {"outcome", "rejected"}};
     }
 
+    const auto classification_start = profile ? Clock::now() : Clock::time_point{};
     std::vector<Record> pending;
     std::unordered_map<std::string, std::size_t> positions;
     nlohmann::json results = nlohmann::json::array();
@@ -131,6 +134,10 @@ nlohmann::json Service::ingest(std::string_view body, int& status) {
             }
         }
     }
+    if (profile) {
+        profile->classification_us = elapsed_us(classification_start);
+        profile->duplicate_only = pending.empty() && duplicates == inputs.size();
+    }
     if (new_bytes && storage_.disk_backed()) {
         try {
             if (!storage_.has_disk_headroom(new_bytes, pending.size(), disk_reserve_)) {
@@ -150,8 +157,10 @@ nlohmann::json Service::ingest(std::string_view body, int& status) {
     if (new_bytes && !fits() && storage_.disk_backed() &&
         limit_ > storage_.initial_log_bytes() && new_bytes <= limit_ - storage_.initial_log_bytes()) {
         try {
+            const auto rotation_start = profile ? Clock::now() : Clock::time_point{};
             std::unique_lock view(readers_);
             storage_.checkpoint();
+            if (profile) profile->rollover_us = elapsed_us(rotation_start);
             wal_bytes_ = storage_.log_bytes();
             reclaimed_bytes_ = storage_.reclaimed_bytes();
             ++checkpoints_;
@@ -168,21 +177,30 @@ nlohmann::json Service::ingest(std::string_view body, int& status) {
     }
 
     try {
+        hold_for_test("before-append");
+        const auto append_start = profile ? Clock::now() : Clock::time_point{};
         for (const auto& record : pending) storage_.append(record);
+        if (profile) profile->wal_append_us = elapsed_us(append_start);
         fault_point("before-log-sync");
         hold_for_test("before-sync");
         const auto begin = Clock::now();
         storage_.sync();
-        sync_us_ += elapsed_us(begin);
+        const auto sync_time = elapsed_us(begin);
+        sync_us_ += sync_time;
+        if (profile) profile->wal_sync_us = sync_time;
         ++sync_count_;
         fault_point("after-log-sync");
         {
             // Keep the previous view readable during disk I/O. Publish the batch
             // under one exclusive guard, after the WAL durability boundary.
+            const auto view_start = profile ? Clock::now() : Clock::time_point{};
             std::unique_lock view(readers_);
+            if (profile) profile->view_wait_us = elapsed_us(view_start);
+            const auto publish_start = profile ? Clock::now() : Clock::time_point{};
             try {
-                storage_.publish_committed(pending);
+                storage_.publish_committed(pending, profile ? &profile->index : nullptr);
                 index_bytes_ = storage_.index_bytes();
+                if (profile) profile->publish_us = elapsed_us(publish_start);
             } catch (...) {
                 healthy_ = false;
                 throw;

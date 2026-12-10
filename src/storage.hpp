@@ -29,8 +29,8 @@ public:
 
     Decision classify(const Record& record) const;
     void apply_before_sync(Record record);
-    void publish_committed(std::vector<Record>& records);
-    void publish_committed();
+    void publish_committed(std::vector<Record>& records, CommitProfile* profile = nullptr);
+    void publish_committed(CommitProfile* profile = nullptr);
     Counts query(const std::string& campaign, std::int64_t start, std::int64_t end) const;
     StoreCounts counts() const;
     void export_events(std::ostream& output) const;
