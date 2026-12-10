@@ -1,8 +1,8 @@
 # Campaign Ledger
 
-[Open the Vercel demo](https://campaign-ledger-sepia.vercel.app/) (Vercel sign-in required) · [v1.0 release notes](RELEASE-v1.0.md) · [HTTP benchmarks](docs/HTTP_BENCHMARKS.md)
+[Replay a real crash](https://campaign-ledger-replay.vercel.app/) · [Reproduce the showcase](docs/SHOWCASE.md) · [v1.0 release notes](RELEASE-v1.0.md) · [HTTP benchmarks](docs/HTTP_BENCHMARKS.md)
 
-Campaign Ledger is a single-node C++20 analytics service for campaign events. Its HTTP and CLI interfaces share the same minute-level aggregation, event ID deduplication, and write-ahead log. The Vercel demo replays captured crash and recovery runs.
+Campaign Ledger is a single-node C++20 analytics service for campaign events. Its HTTP and CLI interfaces share the same minute-level aggregation, event ID deduplication, and write-ahead log. The public demo replays a recorded crash and verifies the result against DuckDB.
 
 | Verified result | Evidence |
 |---|---|
