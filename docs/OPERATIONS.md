@@ -61,9 +61,11 @@ under `tests/fixtures/prior-store`. No migration is required. To return to the
 old version, stop the service and open a restored copy with the original CLI.
 Keep the original data separate until the prior CLI has verified the copy.
 
-The baseline source is recoverable from the original [CLI release ZIP](https://chatgpt.com/library?file_id=libfile_942e255077b08191938144606202a938&account_id=personal).
-Its SHA-256 is `21f3b338e012591d9c236b45e7ee85ec509b9e99e95767553eba371cd507286e`.
-The import commit is `96df9c3b46bddc7138aa4ac0f9678a5c4185178b`.
+The [legacy CLI source snapshot](https://github.com/aahanaahir22/campaign-ledger/releases/download/cli-snapshot-archive/campaign-ledger-cli-snapshot.zip)
+is a repackaged archive that was verified against the legacy store fixture.
+The download's SHA-256 is `6f8158e68d11c1ee77473ca912b3299ea4dc9f7f8163047b38f578423d399147`.
+The original archive's recorded SHA-256 is `21f3b338e012591d9c236b45e7ee85ec509b9e99e95767553eba371cd507286e`.
+The recorded import commit is `96df9c3b46bddc7138aa4ac0f9678a5c4185178b`.
 
 ## Container
 
