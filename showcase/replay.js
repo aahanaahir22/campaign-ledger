@@ -4,6 +4,12 @@ const stepNav = document.querySelector("#steps");
 const previous = document.querySelector("#previous");
 const next = document.querySelector("#next");
 const number = new Intl.NumberFormat("en-US", {maximumFractionDigits: 2});
+const comparison = document.querySelector("#replay-comparison");
+const stepStats = document.querySelector("#step-stats");
+
+function formatValue(value) {
+  return typeof value === "number" ? number.format(value) : value;
+}
 
 function showCapture(capture) {
   if (capture.schema !== 1 || capture.mode !== "recorded_http" || !Array.isArray(capture.window)) {
@@ -20,12 +26,26 @@ function showCapture(capture) {
   }
   const matched = ["impressions", "clicks", "conversions", "ctr"].every(
     key => capture.recovered[key] === capture.after[key] && capture.after[key] === capture.duckdb[key]);
+  const columnMetrics = [capture.recovered, capture.after, capture.duckdb].map(metrics);
+  comparison.tBodies[0].replaceChildren(...columnMetrics[0].map(([, name], index) => {
+    const row = document.createElement("tr");
+    const label = document.createElement("th");
+    label.scope = "row";
+    label.textContent = name;
+    row.append(label);
+    for (const column of columnMetrics) {
+      const cell = document.createElement("td");
+      cell.textContent = formatValue(column[index][0]);
+      row.append(cell);
+    }
+    return row;
+  }));
   const steps = [
     ["starter", "Starter write", "The starter write received a receipt.", "The service acknowledges the first event. This is the campaign view before the interrupted batch.", metrics(capture.before), {...query, response: capture.before, ingest_receipt: capture.initial_receipt}],
     ["failure", "Crash", "No receipt received.", "The harness kills the server after it syncs the write-ahead log and before it can respond. The client cannot tell whether the batch committed.", [[capture.crash.signal, "Process signal"], ["Uncertain", "Client outcome"]], {request: "POST /v1/events", observation: capture.crash}],
     ["recovery", "Recovery", "The campaign counts recover.", "The restarted service replays the synced records. This query comes before the client retries.", metrics(capture.recovered), {...query, response: capture.recovered}],
     ["retry", "Retry", "The same events contribute zero new counts.", "The client sends the original batch. Every event comes back as a duplicate, and the campaign totals stay the same.", [[capture.retry.duplicate, "Duplicates"], [capture.retry.accepted, "New events"]], {request: "POST /v1/events", retry_receipt: capture.retry, query_after_retry: capture.after}],
-    ["verification", "Verification", matched ? "The counts match DuckDB." : "Verification mismatch.", "DuckDB independently aggregates the synthetic input for " + campaign + " in UTC milliseconds [" + start + ", " + end + "). CTR is clicks divided by impressions and is unavailable when impressions are zero.", metrics(capture.duckdb), {...query, recovered: capture.recovered, after_retry: capture.after, duckdb: capture.duckdb, matched}]
+    ["verification", "Verification", matched ? "The counts match DuckDB." : "Verification mismatch.", "DuckDB independently aggregates the synthetic input for " + campaign + " in UTC milliseconds [" + start + ", " + end + "). CTR is clicks divided by impressions and is unavailable when impressions are zero.", [], {...query, recovered: capture.recovered, after_retry: capture.after, duckdb: capture.duckdb, matched}]
   ];
   steps.forEach(([id, label], index) => {
     const link = document.createElement("a");
@@ -56,13 +76,15 @@ function showCapture(capture) {
       const card = document.createElement("div");
       card.className = "stat";
       const total = document.createElement("strong");
-      total.textContent = typeof value === "number" ? number.format(value) : value;
+      total.textContent = formatValue(value);
       const labelText = document.createElement("small");
       labelText.textContent = name;
       card.append(total, labelText);
       return card;
     });
-    document.querySelector("#step-stats").replaceChildren(...cards);
+    stepStats.replaceChildren(...cards);
+    stepStats.hidden = id === "verification";
+    comparison.hidden = id !== "verification";
     previous.disabled = index === 0;
     next.disabled = index === steps.length - 1;
   }

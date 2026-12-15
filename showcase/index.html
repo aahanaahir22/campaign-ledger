@@ -49,6 +49,11 @@
           <h3 id="step-title"></h3>
           <p id="step-description"></p>
           <div class="stats" id="step-stats"></div>
+          <table class="replay-comparison" id="replay-comparison" hidden>
+            <caption>Recovered counts and independent check</caption>
+            <thead><tr><th scope="col">Metric</th><th scope="col">After restart</th><th scope="col">After retry</th><th scope="col">DuckDB</th></tr></thead>
+            <tbody></tbody>
+          </table>
           <details><summary id="details-title">Inspect raw response</summary><pre id="receipt" tabindex="0"></pre></details>
           <div class="step-actions"><button id="previous" type="button">Previous</button><span id="step-count"></span><button id="next" type="button">Next step</button></div>
         </article>
