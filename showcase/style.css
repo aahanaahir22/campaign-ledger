@@ -46,6 +46,13 @@ h3{font-size:1.28rem;line-height:1.25;margin-bottom:9px}
 .stat{display:grid;align-content:start;gap:4px;border:1px solid var(--edge);border-radius:7px;padding:9px;overflow-wrap:anywhere}
 .stat strong{font:650 1.22rem/1.15 var(--mono);color:var(--green)}
 .stat small{color:var(--muted)}
+.replay-comparison{width:100%;border-collapse:collapse;margin:16px 0 20px;font-size:.9rem}
+.replay-comparison caption{text-align:left;color:var(--text);font-weight:650;margin-bottom:6px}
+.replay-comparison :is(th,td){padding:8px 6px;border-bottom:1px solid var(--edge);text-align:right}
+.replay-comparison thead th{color:var(--muted);line-height:1.2}
+.replay-comparison th:first-child{text-align:left}
+.replay-comparison td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+@media(max-width:400px){.replay-comparison{font-size:.8rem}.replay-comparison :is(th,td){padding-inline:4px}}
 details{border-block:1px solid var(--edge);padding:8px 0}
 summary{min-height:44px;padding:9px 0;cursor:pointer;color:var(--green);font-weight:650}
 pre{background:var(--bg);border-radius:6px;padding:12px;overflow:auto;max-height:330px;margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;font: .82rem/1.55 var(--mono)}
