@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campaign Ledger · Performance marketing</title>
+  <meta name="description" content="Campaign performance, paid acquisition, experiments and budget planning.">
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <header class="shell masthead">
+    <a class="brand" href="../">Campaign Ledger</a>
+    <nav aria-label="Dashboard">
+      <a href="#campaigns">Campaigns</a><a href="#funnel">Funnel</a>
+      <a href="#experiments">Experiments</a><a href="#budget">Budget</a><a href="case-study.html">Case study</a>
+    </nav>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="title">
+      <div><p id="mode" class="eyebrow"></p><h1 id="title">Performance overview</h1>
+      <p id="date-label">Loading campaign data</p></div>
+      <a id="download" class="button" hidden download="campaign-ledger.xlsx">Download Excel</a>
+    </section>
+    <form id="filters" class="filters" hidden>
+      <label>From (UTC)<input type="date" name="start"></label>
+      <label>Through (UTC)<input type="date" name="end"></label>
+      <label>Campaign<select name="campaign"></select></label>
+      <label>Channel<select name="channel"></select></label>
+      <label>Device<select name="device"></select></label>
+      <label>Geography<select name="geography"></select></label>
+      <label>Attribution<select name="model">
+        <option value="first">First touch</option><option value="last" selected>Last touch</option>
+        <option value="linear">Linear multi-touch</option>
+      </select></label>
+      <button id="apply">Apply</button>
+    </form>
+    <p id="status" role="status"></p>
+    <div id="content" hidden>
+      <section aria-label="Key performance indicators" class="kpis" id="kpis"></section>
+      <section aria-labelledby="trend-heading">
+        <h2 id="trend-heading">Spend and revenue by day</h2><p id="trend-note"></p>
+        <div id="trend" class="chart"></div>
+        <details><summary>Daily values</summary><div id="daily"></div></details>
+      </section>
+      <section id="campaigns"><h2>Campaign scorecard</h2><div id="scorecard"></div>
+        <details><summary>Channel, device and geography breakdowns</summary>
+          <h3>Channel</h3><div id="channels"></div>
+          <h3>Device</h3><div id="devices"></div>
+          <h3>Geography</h3><div id="geographies"></div>
+        </details>
+      </section>
+      <section id="funnel"><h2>Where conversions drop off</h2><p id="coverage"></p>
+        <div class="funnel" id="stages"></div>
+        <details><summary>Funnel by segment</summary><div id="funnel-segments"></div></details>
+      </section>
+      <section id="attribution"><h2>How attribution changes the credit</h2><p id="journey"></p>
+        <div id="models"></div>
+      </section>
+      <section id="experiments"><h2>Experiment decisions</h2>
+        <p>Fixed experiment cohorts. The date and segment filters apply to campaign reporting.</p>
+        <div id="tests"></div>
+      </section>
+      <section id="budget"><h2>Plan next week’s budget</h2>
+        <p id="assumptions"></p>
+        <form id="plan-form" class="filters" hidden>
+          <label>Total budget (USD)<input name="budget" required type="number" min="0" step=".01"></label>
+          <label>Maximum change (%)<input name="cap" required type="number" min="0" max="100" step=".01"></label>
+          <button>Recalculate</button><div id="bounds"></div>
+        </form>
+        <div id="plan"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

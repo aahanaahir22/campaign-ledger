@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campaign Ledger · Budget allocation case study</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="shell masthead"><a class="brand" href="./">Campaign Ledger</a>
+    <nav aria-label="Case study"><a href="./">Dashboard</a><a href="data/last.xlsx" download>Source workbook</a></nav></header>
+  <main class="shell case-study">
+    <section class="hero"><div>
+      <p class="eyebrow">Paid acquisition case study · Synthetic data</p>
+      <h1>Where should we put next week’s ad budget?</h1>
+      <p>Performance period Nov 16–29, 2026 UTC · Planning baseline Nov 23–29 · USD</p>
+    </div></section>
+    <section>
+      <h2>Shift $325 to Brand Search</h2>
+      <p>Keep the weekly budget at $4,188. Move $325 from Prospecting Social into Brand Search, reaching its 25% increase cap. Keep Discovery Video at $278 while its test gathers more evidence. Keep Retargeting Display at $997 while the team investigates the tracking or assignment imbalance in its experiment.</p>
+      <p>The base model projects $11,411.36 in attributed revenue at the proposed allocation versus $11,085.00 at the current allocation. The projected changes are +$146.85 conservative, +$326.36 base and +$502.65 optimistic. All three scenarios select the same allocation under their assumed response curves.</p>
+    </section>
+    <section>
+      <h2>Investigate the mobile checkout entry point</h2>
+      <p>Prospecting Social had the highest campaign CTR at 21.11%, with 532 clicks. Of 313 mobile landing visits, 50 entered checkout (16.0%). The corresponding desktop result was 46 of 154 (29.9%). Compare mobile load time and checkout-entry interaction by channel before deciding whether to reduce mobile delivery.</p>
+      <p>The separate mobile checkout redesign experiment recorded 83 purchases from 400 treatment assignments versus 48 from 400 control assignments. The lift was +8.75 percentage points (95% CI +3.63 to +13.85; two-sided Fisher p = 0.00110). The simulated primary outcome supports a staged rollout. Collect guardrail data on errors, refunds, and revenue per visitor during that rollout. Keep Prospecting Social eligible for budget changes while the redesign is validated.</p>
+    </section>
+    <section>
+      <h2>Preserve enough prospecting to measure its assist value</h2>
+      <p>Last touch credits Prospecting Social with 48 purchases and 1.32× ROAS. First touch credits it with 68 purchases and 1.94× ROAS. Linear attribution yields 57.83 purchase credits and 1.62× ROAS. Brand Search remains ahead under all three models, but the gap narrows under first touch. Limit the reduction and run a suitable holdout before cutting more.</p>
+    </section>
+    <section>
+      <h2>Validate the budget move</h2>
+      <p>Compare a staged budget reallocation against a suitable holdout and track incremental purchases, revenue, paid media CAC, and refund rates. Review assignment balance before interpreting any experiment. The Display offer experiment split 260 versus 140 against a planned 50/50 split. The sample-ratio test returned p ≈ 2.05 × 10⁻⁹.</p>
+      <p>The source is a deterministic synthetic dataset of 17,132 committed C++ ledger events. The default reporting window contains 7,140 impressions, 1,190 clicks, and 226 purchases. Budget response curves are scenario assumptions. Device-level spend is unavailable in the seeded source.</p>
+      <p>Reproduce the figures from the repository with <code>python -m marketing report --seed</code>. In the dashboard, compare the three attribution models and open the Base budget scenario. With the local dashboard, filter Prospecting Social and compare device funnel counts.</p>
+    </section>
+  </main>
+</body>
+</html>
