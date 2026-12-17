@@ -14,6 +14,8 @@ Campaign Ledger ingests campaign events, counts impressions, clicks and conversi
 
 ## Performance marketing dashboard
 
+**Paid search bid and budget review.** The Excel workbook compares brand and non-brand search and traces three decisions to synthetic travel search cohorts. [Download the Excel workbook](showcase/marketing/data/Campaign_Ledger_Weekly_Budget_Review.xlsx) · [Case study](docs/PAID_SEARCH_CASE_STUDY.md) · [Proposed bid test](docs/PAID_SEARCH_BID_TEST.md)
+
 Once the C++ CLI is built, install the reporting dependencies and run the API and dashboard locally.
 
 ```sh
