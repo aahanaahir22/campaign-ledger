@@ -16,6 +16,22 @@ adapter binds to localhost and reads a fresh engine export per request. A compet
 writer can cause a temporary busy response under the engine's data-directory lock.
 The adapter is intended for local review and the committed-event snapshot workflow.
 
+## Hosted demo
+
+The hosted dashboard runs the same Python and SQLite report code over the deterministic
+demo input. The local CLI and HTTP adapter still read events exported from the C++
+ledger. The hosted function regenerates the synthetic event input in memory and
+supports date and segment filters, attribution, budget scenarios and XLSX exports.
+Budget scenarios always show their seven-day baseline and use campaign-level spend.
+The paid-search workbook and case study use a separate synthetic search dataset.
+
+To assemble the deployment directory, run
+`python deployment/marketing/stage.py /path/to/new-output`. Deploy that directory
+to Vercel. The staging command retains the recovery showcase and adds the reporting
+function, Python package and SQL dependencies. A plain static preview fallback can
+display the saved figures when no report API is available.
+
+
 ```sh
 python -m marketing report --seed --filters '{"model":"linear","campaign":"Prospecting Social"}'
 python -m marketing replay --seed

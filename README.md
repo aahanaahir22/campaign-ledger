@@ -16,6 +16,8 @@ Campaign Ledger ingests campaign events, counts impressions, clicks and conversi
 
 **Paid search bid and budget review.** The Excel workbook compares brand and non-brand search and traces three decisions to synthetic travel search cohorts. [Download the Excel workbook](showcase/marketing/data/Campaign_Ledger_Weekly_Budget_Review.xlsx) · [Case study](docs/PAID_SEARCH_CASE_STUDY.md) · [Proposed bid test](docs/PAID_SEARCH_BID_TEST.md)
 
+[Open the hosted marketing dashboard](https://campaign-ledger-replay.vercel.app/marketing/) to filter the synthetic campaign data, compare attribution, edit a budget plan, or download a matching Excel report. The hosted analysis and the local ledger share the same report calculations.
+
 Once the C++ CLI is built, install the reporting dependencies and run the API and dashboard locally.
 
 ```sh

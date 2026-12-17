@@ -15,8 +15,7 @@ CAMPAIGNS = {
 }
 
 
-def generate(directory: Path):
-    directory.mkdir(parents=True, exist_ok=True)
+def dataset():
     rng = Random(1701)
     events, metadata, funnel, spend = [], [], [], []
     visitors = {campaign: [] for campaign in CAMPAIGNS}
@@ -84,5 +83,11 @@ def generate(directory: Path):
     snapshot = dict(version=1, currency="USD", start=str(START), end=str(END), synthetic=True,
                     complete_customer_history=True, campaigns={key: value[0] for key, value in CAMPAIGNS.items()},
                     events=metadata, funnel=funnel, spend=spend, experiments=experiments)
+    return events, snapshot
+
+
+def generate(directory: Path):
+    directory.mkdir(parents=True, exist_ok=True)
+    events, snapshot = dataset()
     (directory / "events.ndjson").write_text("".join(json.dumps(event) + "\n" for event in events))
     (directory / "marketing.json").write_text(json.dumps(snapshot, indent=2) + "\n")

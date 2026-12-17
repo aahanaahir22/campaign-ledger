@@ -4,10 +4,11 @@ import json
 import subprocess
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import urlsplit
 
 from .analysis import Analysis, MODELS
 from .demo import generate
+from .report_http import report_json, report_response
 from .workbook import workbook
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,10 +37,6 @@ def load(args):
     return engine, directory, snapshot
 
 
-def report_json(report):
-    return json.dumps(report, allow_nan=False, separators=(",", ":")).encode()
-
-
 def serve(args, engine, directory, snapshot):
     class Handler(SimpleHTTPRequestHandler):
         def __init__(self, *handler_args):
@@ -51,22 +48,12 @@ def serve(args, engine, directory, snapshot):
                 if url.path == "/api/mode":
                     return self.respond(200, b'{"live":true}', "application/json")
                 return super().do_GET()
-            params = {key: values[0] for key, values in parse_qs(url.query).items()}
             try:
-                analysis = Analysis(engine_call(engine, directory, "export").splitlines(), snapshot)
-                try:
-                    report = analysis.report(params)
-                finally:
-                    analysis.db.close()
-                if url.path.endswith(".xlsx"):
-                    self.respond(200, workbook(report),
-                                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", True)
-                else:
-                    self.respond(200, report_json(report), "application/json")
-            except (ValueError, OverflowError) as exc:
-                self.respond(400, report_json(dict(error=str(exc))), "application/json")
+                events = engine_call(engine, directory, "export").splitlines()
             except subprocess.CalledProcessError:
-                self.respond(503, b'{"error":"Ledger is unavailable or busy. Retry the report."}', "application/json")
+                return self.respond(503, b'{"error":"Ledger is unavailable or busy. Retry the report."}',
+                                    "application/json")
+            self.respond(*report_response(events, snapshot, url.query, url.path.endswith(".xlsx")))
 
         def respond(self, status, content, content_type, attachment=False):
             self.send_response(status)

@@ -21,7 +21,10 @@ const metrics = [
   ["CPA", "cpa", money, "Spend ÷ paid purchase credit"], ["Paid media CAC", "cac", money, "Spend ÷ new-customer acquisition credit"],
   ["ROAS", "roas", ratio, "Attributed paid revenue ÷ spend"], ["Click-to-purchase", "purchase_rate", pct, "Paid purchase credit ÷ clicks"]
 ];
+const origin = new URL("./", document.currentScript.src);
 let live = false;
+let seeded = false;
+let defaults;
 let firstLoad = true;
 let requestNumber = 0;
 let planParams = new URLSearchParams();
@@ -40,6 +43,9 @@ function table(target, columns, rows, sortable = false) {
   host.replaceChildren();
   if (!rows.length) { host.append(el("p", "No records match this selection.")); return; }
   const wrap = el("div", null, "table-wrap");
+  wrap.tabIndex = 0;
+  wrap.setAttribute("role", "region");
+  wrap.setAttribute("aria-label", host.closest("section")?.querySelector("h2")?.textContent || "Report table");
   const grid = el("table");
   const head = grid.createTHead().insertRow();
   const body = grid.createTBody();
@@ -92,6 +98,13 @@ function chart(rows) {
   const host = byId("trend");
   host.replaceChildren();
   host.setAttribute("aria-hidden", "true");
+  const labels = byId("chart-range");
+  labels.replaceChildren();
+  if (!rows.length) {
+    host.append(el("p", "No recorded activity in this range."));
+    return;
+  }
+  labels.append(el("span", rows[0].name), el("span", rows.at(-1).name));
   const peak = Math.max(1, ...rows.map(row => Math.max(row.spend || 0, row.revenue || 0)));
   for (const row of rows) {
     const bars = el("div", null, "bars");
@@ -122,22 +135,51 @@ function controls(report) {
     }
   }
   filters.hidden = false;
+  byId("reset").hidden = !live;
+  if (!defaults) defaults = {...report.filters};
   firstLoad = false;
+}
+
+function signed(value, format) {
+  return (value > 0 ? "+" : "") + format(value);
+}
+
+function decisionCard(budget) {
+  const base = budget?.scenarios?.find(scenario => scenario.name === "Base");
+  const increase = base?.rows.find(row => row.change > 0);
+  const decrease = base?.rows.find(row => row.change < 0);
+  const held = base?.rows.find(row => row.action === "Investigate");
+  set("decision-detail", increase && decrease
+    ? "Move " + money(Math.min(increase.change, -decrease.change)) + " from " + decrease.campaign + " to " + increase.campaign + "."
+    : base ? "Review the modeled allocation against a " + money(budget.total) + " budget."
+      : budget?.error || "Select a campaign or channel to model spend.");
+  set("decision-lift", base
+    ? signed(base.projected_revenue - base.baseline_revenue, money) + " in projected revenue"
+    : "");
+  set("decision-gate", held ? held.campaign + " stays fixed while test assignment is investigated."
+    : base ? "Base scenario estimate" : "");
 }
 
 function showBudget(budget) {
   const host = byId("plan");
   host.replaceChildren();
-  planForm.hidden = !live || !budget;
-  if (!budget || budget.error) {
-    set("assumptions", budget?.error || "Planning requires campaign-level spend.");
+  planForm.hidden = !live || !budget ||
+    (Boolean(budget.error) && !planForm.elements.budget.value);
+  const error = byId("plan-error");
+  error.hidden = !budget?.error;
+  set("plan-error", budget?.error || "");
+  decisionCard(budget);
+  if (!budget) {
+    set("assumptions", "Clear device and geography filters to plan at campaign level.");
     return;
   }
+  if (budget.error) return;
   planForm.elements.budget.value = budget.total;
   planForm.elements.cap.value = budget.cap;
   const base = budget.scenarios.find(scenario => scenario.name === "Base");
   const bounds = byId("bounds");
   const details = el("details");
+  details.open = bounds.querySelector("details")?.open || false;
   details.append(el("summary", "Campaign minimums and maximums"));
   const savedBounds = JSON.parse(planParams.get("bounds") || "{}");
   for (const row of base.rows) {
@@ -155,7 +197,9 @@ function showBudget(budget) {
     details.append(group);
   }
   bounds.replaceChildren(details);
-  set("assumptions", budget.assumptions);
+  const baseline = budget.baseline;
+  set("assumptions", (baseline ? "Budget baseline " + baseline.start + " to " +
+    shiftDate(baseline.end, -1) + " UTC. " : "") + budget.assumptions);
   for (const scenario of budget.scenarios) {
     const panel = el("details");
     panel.open = scenario.name === "Base";
@@ -171,11 +215,16 @@ function showBudget(budget) {
 function render(report, query) {
   controls(report);
   byId("content").hidden = false;
-  set("mode", (live ? "Live ledger export" : "Recorded replay") + (report.source.synthetic ? " · Synthetic data" : ""));
+  set("mode", (seeded ? "Interactive analysis" : live ? "Live ledger export" : "Saved report") +
+    (report.source.synthetic ? " · Synthetic data" : ""));
+  const prior = report.previous_range;
   set("date-label", report.filters.start + " to " + shiftDate(report.filters.end, -1) + " UTC · " +
-    names[report.filters.model] + " · " + report.source.lookback_days + "-day lookback");
+    names[report.filters.model] + " · " + report.source.lookback_days + "-day lookback. " +
+    (prior ? "Prior period " + prior.start + " to " + shiftDate(prior.end, -1) + " UTC."
+      : "No equal-length prior period in the dataset."));
   const download = byId("download");
-  download.href = live ? "api/report.xlsx?" + query : "data/" + report.filters.model + ".xlsx";
+  download.href = new URL(live ? "api/report.xlsx?" + query : "data/" + report.filters.model + ".xlsx", origin);
+  download.textContent = live ? "Download filtered report (.xlsx)" : "Download saved report (.xlsx)";
   download.hidden = false;
   const cards = byId("kpis");
   cards.replaceChildren();
@@ -185,7 +234,11 @@ function render(report, query) {
     const card = el("div", null, "kpi");
     if (hint) card.title = hint;
     card.append(el("span", label), el("b", format(current)));
-    if (previous != null && current != null) card.append(el("small", format(previous) + " prior period"));
+    if (previous != null && current != null) {
+      card.append(el("small", format(previous) + " prior period"));
+      if (key === "ctr" || key === "purchase_rate") card.append(el("small", signed(current - previous, points), "delta"));
+      else if (previous > 0) card.append(el("small", signed((current - previous) / previous, pct) + " vs. prior", "delta"));
+    }
     cards.append(card);
   }
   set("trend-note", "Gold shows media spend. Green shows purchase revenue. The table lists unavailable spend as N/A.");
@@ -196,13 +249,20 @@ function render(report, query) {
   }
   set("coverage", count(report.funnel.identified) + " of " + count(report.funnel.clicks) +
     " clicks have a visitor ID. Overall funnel conversion " + pct(report.funnel.conversion) +
-    ". Recorded conversions " + count(report.coverage.observed_conversions) + ".");
+    ". Funnel counts use click journeys in the selected period.");
   const stages = byId("stages");
   stages.replaceChildren();
   for (const stage of report.funnel.stages) {
     const card = el("div", null, "stage");
     card.append(el("span", stage.stage), el("b", count(stage.count)));
     if (stage.loss != null) card.append(el("small", count(stage.loss) + " lost · " + pct(stage.drop_off) + " drop-off"));
+    if (report.funnel.clicks) {
+      const gauge = el("meter");
+      gauge.max = report.funnel.clicks;
+      gauge.value = stage.count;
+      gauge.setAttribute("aria-label", stage.stage + " share of click journeys");
+      card.append(gauge);
+    }
     stages.append(card);
   }
   const segmentRows = report.funnel_groups.flatMap(group => group.stages.map(stage =>
@@ -246,12 +306,12 @@ async function update() {
     currentCriteria = nextCriteria;
     planParams.forEach((value, key) => query.set(key, value));
     const url = live ? "api/report?" + query : "data/" + filters.elements.model.value + ".json";
-    const response = await fetch(url);
+    const response = await fetch(new URL(url, origin));
     const result = await response.json();
     if (request !== requestNumber) return;
     if (!response.ok) throw new Error(result.error || "Report request failed");
     render(result, query);
-    set("status", live ? "" : "Attribution is interactive in this replay. Date, segment, and budget controls are available when running the local dashboard.");
+    set("status", live ? "Report updated." : "Showing saved figures while the report service is unavailable.");
   } catch (error) {
     if (request === requestNumber) set("status", error.message);
   }
@@ -259,6 +319,18 @@ async function update() {
 
 filters.addEventListener("submit", event => { event.preventDefault(); update(); });
 filters.elements.model.addEventListener("change", update);
+byId("reset").addEventListener("click", () => {
+  if (!defaults) return;
+  for (const [key, value] of Object.entries(defaults)) {
+    filters.elements[key].value = key === "end" ? shiftDate(value, -1) : value;
+  }
+  planParams = new URLSearchParams();
+  update();
+});
+byId("reset-plan").addEventListener("click", () => {
+  planParams = new URLSearchParams();
+  update();
+});
 planForm.addEventListener("submit", event => {
   event.preventDefault();
   const values = new FormData(planForm);
@@ -274,9 +346,12 @@ planForm.addEventListener("submit", event => {
 });
 (async () => {
   try {
-    const response = await fetch("api/mode");
-    live = response.ok && response.headers.get("content-type")?.includes("application/json") &&
-      (await response.json()).live === true;
+    const response = await fetch(new URL("api/mode", origin), {signal: AbortSignal.timeout(8000)});
+    if (response.ok && response.headers.get("content-type")?.includes("application/json")) {
+      const mode = await response.json();
+      live = mode.live === true;
+      seeded = mode.source === "seed";
+    }
   } catch { live = false; }
   update();
 })();

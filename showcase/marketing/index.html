@@ -9,19 +9,56 @@
   <script src="dashboard.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to dashboard</a>
   <header class="shell masthead">
     <a class="brand" href="../">Campaign Ledger</a>
     <nav aria-label="Dashboard">
-      <a href="#campaigns">Campaigns</a><a href="#funnel">Funnel</a>
+      <a href="#search">Paid search</a><a href="#campaigns">Campaigns</a><a href="#funnel">Funnel</a>
       <a href="#experiments">Experiments</a><a href="#budget">Budget</a><a href="case-study.html">Case study</a>
     </nav>
   </header>
-  <main class="shell">
-    <section class="hero" aria-labelledby="title">
-      <div><p id="mode" class="eyebrow"></p><h1 id="title">Performance overview</h1>
-      <p id="date-label">Loading campaign data</p></div>
-      <a id="download" class="button" hidden download="campaign-ledger.xlsx">Download Excel</a>
+  <main class="shell" id="main">
+    <section class="hero studio-hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p id="mode" class="eyebrow">Synthetic marketing dataset</p>
+        <h1 id="title">Where should the next ad dollar go?</h1>
+        <p>Compare campaign returns, check whether the experiments support a change, and model a weekly budget before moving spend.</p>
+        <div class="hero-actions">
+          <a class="button" href="#budget">Plan a budget</a>
+          <a href="#search">Read the paid-search decisions</a>
+        </div>
+      </div>
+      <aside class="briefing" aria-labelledby="briefing-title">
+        <h2 id="briefing-title">Weekly budget decision</h2>
+        <p id="decision-detail">Loading the modeled allocation…</p>
+        <strong id="decision-lift"></strong>
+        <p id="decision-gate"></p>
+        <a id="download" class="export-link" hidden download="campaign-ledger.xlsx">Download filtered report (.xlsx)</a>
+      </aside>
     </section>
+    <section class="search-review" id="search" aria-labelledby="search-title">
+      <div class="section-heading"><div><h2 id="search-title">Three decisions from paid search</h2>
+        <p>Separate synthetic search-term case, 17–26 Nov 2026 UTC. Uses a seven-day booking window.</p></div>
+        <a class="button secondary" href="data/Campaign_Ledger_Weekly_Budget_Review.xlsx" download>Download Excel workbook</a>
+      </div>
+      <div class="search-cards">
+        <article><p class="decision scale">Scale by testing</p><h3>Bangkok hotels near BTS</h3>
+          <strong>$20 CPA</strong><p>35 mature bookings on $700 spend. Test a 10% higher bid on the transit-hotel ad group.</p>
+          <span class="row-key">Search Cohorts row key S02</span></article>
+        <article><p class="decision hold">Hold until mature</p><h3>Free cancellation</h3>
+          <strong><span class="initial-cpa">$173.33</span> to $26 CPA</strong><p>Bookings rose from 3 to 20 on the same $520 spend as the cohort matured.</p>
+          <span class="row-key">Search Cohorts row key S03</span></article>
+        <article><p class="decision investigate">Investigate</p><h3>Bangkok hotel jobs</h3>
+          <strong>$280 spend</strong><p>140 clicks and zero bookings. Check job-seeking intent and verify tracking before changing bids.</p>
+          <span class="row-key">Search Cohorts row key S04</span></article>
+      </div>
+      <div class="evidence-links">
+        <a href="https://github.com/aahanaahir22/campaign-ledger/blob/f51ac9a0b6741dbcc1264cc84dd35669b3d2c249/docs/PAID_SEARCH_CASE_STUDY.md">Paid-search case study</a>
+        <a href="https://github.com/aahanaahir22/campaign-ledger/blob/f51ac9a0b6741dbcc1264cc84dd35669b3d2c249/docs/PAID_SEARCH_BID_TEST.md">Proposed bid test</a>
+      </div>
+    </section>
+    <div class="section-heading report-heading"><div><h2>Campaign performance</h2>
+      <p id="date-label">Loading campaign data</p></div></div>
     <form id="filters" class="filters" hidden>
       <label>From (UTC)<input type="date" name="start"></label>
       <label>Through (UTC)<input type="date" name="end"></label>
@@ -33,14 +70,16 @@
         <option value="first">First touch</option><option value="last" selected>Last touch</option>
         <option value="linear">Linear multi-touch</option>
       </select></label>
-      <button id="apply">Apply</button>
+      <div class="filter-actions"><button id="apply">Apply filters</button>
+        <button type="button" class="secondary" id="reset">Reset</button></div>
     </form>
-    <p id="status" role="status"></p>
+    <p id="status" role="status" aria-live="polite"></p>
     <div id="content" hidden>
       <section aria-label="Key performance indicators" class="kpis" id="kpis"></section>
       <section aria-labelledby="trend-heading">
         <h2 id="trend-heading">Spend and revenue by day</h2><p id="trend-note"></p>
         <div id="trend" class="chart"></div>
+        <p id="chart-range" class="chart-range"></p>
         <details><summary>Daily values</summary><div id="daily"></div></details>
       </section>
       <section id="campaigns"><h2>Campaign scorecard</h2><div id="scorecard"></div>
@@ -58,15 +97,16 @@
         <div id="models"></div>
       </section>
       <section id="experiments"><h2>Experiment decisions</h2>
-        <p>Fixed experiment cohorts. The date and segment filters apply to campaign reporting.</p>
+        <p>Experiments use their full assignment and outcome windows. Campaign and channel filters apply. Date, device, and geography filters affect campaign reports.</p>
         <div id="tests"></div>
       </section>
       <section id="budget"><h2>Plan next week’s budget</h2>
         <p id="assumptions"></p>
+        <p id="plan-error" class="plan-error" role="status" hidden></p>
         <form id="plan-form" class="filters" hidden>
           <label>Total budget (USD)<input name="budget" required type="number" min="0" step=".01"></label>
           <label>Maximum change (%)<input name="cap" required type="number" min="0" max="100" step=".01"></label>
-          <button>Recalculate</button><div id="bounds"></div>
+          <button>Recalculate</button> <button type="button" class="secondary" id="reset-plan">Reset plan</button><div id="bounds"></div>
         </form>
         <div id="plan"></div>
       </section>

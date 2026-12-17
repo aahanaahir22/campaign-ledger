@@ -253,4 +253,5 @@ class Analysis:
             return dict(error="The budget model requires seven baseline days.")
         historical = self.filters(selection | dict(start=str(end - timedelta(days=7)), end=str(end)))
         rows = self.scorecard(historical, "campaign")
-        return allocation(rows, self.experiments, params)
+        return allocation(rows, self.experiments, params) | dict(
+            baseline=dict(start=historical["start"], end=historical["end"]))
