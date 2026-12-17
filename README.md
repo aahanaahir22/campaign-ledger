@@ -12,6 +12,34 @@ Campaign Ledger is a single-node C++20 analytics service for campaign events. It
 
 Campaign Ledger ingests campaign events, counts impressions, clicks and conversions by minute, and keeps acknowledged events recoverable after a process crash. It includes a deterministic workload generator, an independent DuckDB reference, and reproducible baseline and optimized benchmarks.
 
+## Performance marketing dashboard
+
+**Paid search bid and budget review.** The Excel workbook compares brand and non-brand search and traces three decisions to synthetic travel search cohorts. [Download the Excel workbook](showcase/marketing/data/Campaign_Ledger_Weekly_Budget_Review.xlsx) · [Case study](docs/PAID_SEARCH_CASE_STUDY.md) · [Proposed bid test](docs/PAID_SEARCH_BID_TEST.md)
+
+[Open the hosted marketing dashboard](https://campaign-ledger-replay.vercel.app/marketing/) to filter the synthetic campaign data, compare attribution, edit a budget plan, or download a matching Excel report. The hosted analysis and the local ledger share the same report calculations.
+
+Once the C++ CLI is built, install the reporting dependencies and run the API and dashboard locally.
+
+```sh
+python -m pip install -r marketing/requirements.txt
+python -m marketing serve --seed
+```
+
+Open **http://127.0.0.1:8080**. This command ingests a seeded NDJSON dataset through
+the C++ CLI, checkpoints it, and serves SQL-backed reports from the committed event
+export. The dashboard supports filters, three attribution models, an ordered funnel,
+experiment decisions, editable budget constraints, and a matching Excel workbook.
+
+For a two-minute walkthrough, compare the attribution credit for Prospecting Social
+under last and first touch, then inspect its mobile checkout drop-off. In
+**Experiments**, compare Mobile checkout redesign and Display offer copy. In
+**Budget**, open the Base scenario to see the $325 move and the campaigns held
+by experiment gates. Download Excel with the same filters.
+
+- [Analytics design, SQL, and verification](docs/MARKETING.md)
+- [Portfolio case study](showcase/marketing/case-study.html)
+- [Example Excel workbook](showcase/marketing/data/last.xlsx)
+
 ## Build and review in five minutes
 
 Use Linux with a C++20 compiler, Make or Ninja, CMake 3.20+, SQLite 3.37+ development headers, and Python 3.12. The pinned Python requirements provide the nlohmann/json headers and DuckDB. Run these commands from the repository root with a fresh build directory.
