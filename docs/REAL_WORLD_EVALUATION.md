@@ -1,6 +1,10 @@
 # Real-world clickstream replay
 
-## Observed result (22 December 2026)
+## Verified results (22 December 2026)
+
+The [full external-data workflow](https://github.com/aahanaahir22/campaign-ledger/actions/runs/51053143845) completed successfully using the official UCI archive, with all **165,474 historical click rows** recovered, **545/545** independent SQL query windows matched across 135 observed dates, 100 duplicates identified on retry after an injected process kill, and 165,474 duplicate-only replay events. [Full recorded CI receipt](evidence/uci-clickstream-full.json).
+
+### Local prefix verification
 
 The actual C++20 CLI engine was built and exercised locally using the first 10,000 data rows of the historical [UCI Clickstream Data for Online Shopping](https://doi.org/10.24432/C5QK7X) dataset, retrieved from [a public mirror pinned at fbf534a](https://github.com/jfulch/dsci-551-final-project/blob/fbf534af22605f98caad7246ada89f9c8e9e5b3d/data/e-shop%20clothing%202008.csv). Source blob: `1206864b4af4cf20d27c5d0b7de1f562ab2211fb`. The CSV prefix SHA-256 and counts are in the [recorded receipt](evidence/uci-clickstream-sample.json). The original dataset describes 165,474 historical clicks on an actual online store in 2008; the local run is a prefix, not the complete corpus.
 
@@ -25,7 +29,7 @@ unzip -o /tmp/uci-clickstream.zip -d /tmp/uci-clickstream
 python scripts/replay_uci_clickstream.py build/campaign-ledger '/tmp/uci-clickstream/e-shop clothing 2008.csv' --expected-rows 165474 --provenance 'Official UCI archive, dataset 553' --output /tmp/clickstream-replay.json
 ```
 
-Full-corpus results must be taken from a successful fresh run; the checked-in receipt only verifies the 10,000-row prefix.
+The full-corpus result above is from the successful workflow; the sample receipt separately preserves the local 10,000-row run.
 
 Attribution: *Clickstream Data for Online Shopping* (2019), UCI Machine Learning Repository, DOI 10.24432/C5QK7X, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The dataset's accompanying study is M. Łapczyński and S. Białowąs (2013), *Discovering Patterns of Users’ Behaviour in an E-Shop – Comparison of Consumer Buying Behaviours in Poland and Other European Countries*.
 
