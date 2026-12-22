@@ -1,0 +1,32 @@
+name: External clickstream replay
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/replay_uci_clickstream.py'
+      - '.github/workflows/external-clickstream.yml'
+      - 'src/**'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - run: python -m pip install -r requirements.txt
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --target campaign-ledger --parallel 2
+      - name: Replay UCI dataset against isolated engine
+        run: |
+          curl --fail --location --retry 2 -o /tmp/uci-clickstream.zip 'https://archive.ics.uci.edu/static/public/553/clickstream%2Bdata%2Bfor%2Bonline%2Bshopping.zip'
+          unzip -o /tmp/uci-clickstream.zip -d /tmp/uci-clickstream
+          python scripts/replay_uci_clickstream.py build/campaign-ledger '/tmp/uci-clickstream/e-shop clothing 2008.csv' --expected-rows 165474 --provenance 'Official UCI archive, dataset 553' --output /tmp/clickstream-replay.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: external-clickstream-replay
+          path: /tmp/clickstream-replay.json
+          retention-days: 14
