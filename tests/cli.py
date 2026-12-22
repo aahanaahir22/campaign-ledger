@@ -108,6 +108,30 @@ def main(root):
     print("CLI event semantics, locking, checkpoint reload, torn tails and corruption checks passed.")
 
 
+def persona_acceptance(root):
+    """Three isolated synthetic workspace tasks; no marketing customers or live traffic."""
+    personas = (("qa-marketer", "brand-a"), ("qa-analyst", "brand-b"), ("qa-data-operator", "brand-c"))
+    for persona, campaign in personas:
+        database = root / persona
+        records = (event("shared-id-1", 0, "impression", campaign),
+                   event("shared-id-2", 10, "click", campaign),
+                   event("shared-id-3", 70_000, "conversion", campaign))
+        assert ingest(database, *records)[0] == {
+            "accepted": 3, "duplicate": 0, "conflicting": 0, "invalid": 0}
+        run(database, "checkpoint")
+        assert ingest(database, *records)[0] == {
+            "accepted": 0, "duplicate": 3, "conflicting": 0, "invalid": 0}
+        assert run(database, "query", campaign, 0, 120_000)[0] == {
+            "impressions": 1, "clicks": 1, "conversions": 1, "ctr": 1.0}
+        for _, other in personas:
+            if other != campaign:
+                assert run(database, "query", other, 0, 120_000)[0] == {
+                    "impressions": 0, "clicks": 0, "conversions": 0, "ctr": None}
+        assert run(database, "stats")[0]["unique_events"] == 3
+        print(f"{persona}: isolated workspace, checkpoint, replay and query passed")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         main(Path(directory))
+        persona_acceptance(Path(directory))
