@@ -1,0 +1,33 @@
+{
+  "acknowledged_unique_events": 10000,
+  "ctr_available": false,
+  "distinct_category_proxies": 4,
+  "distinct_observed_dates": 4,
+  "duplicate_only_replay": 10000,
+  "duplicates_after_crash": 100,
+  "historical_click_records": 10000,
+  "injected_process_kills": 1,
+  "matching_query_windows": 21,
+  "scope": "historical click replay; day resolution; categories are campaign proxies; not organic traffic or ad-attribution evidence",
+  "source": "https://doi.org/10.24432/C5QK7X",
+  "source_csv_sha256": "c2a00631a0b06005112366c5228866aaabafbb7b40fb74dc1fe5dca9ccc97c39",
+  "source_provenance": "First 10,000 records from public UCI dataset mirror jfulch/dsci-551-final-project at fbf534af22605f98caad7246ada89f9c8e9e5b3d; source blob 1206864b4af4cf20d27c5d0b7de1f562ab2211fb",
+  "verified_query_windows": 21,
+  "build": {
+    "compiler": "GCC 14.2.0; C++20 -O2; LEDGER_TEST_HOOKS",
+    "scope": "local CLI build from retrieved repository source files; not full CI",
+    "source_git_blobs": {
+      "src/main.cpp": "6c5fee691927cc66c041bb6c4fb2385a158244b0",
+      "src/engine.cpp": "c79d3e0159da7539c1c8e14a1f871b8c20bbc3a0",
+      "src/engine.hpp": "df46df129692e497bf209767a22f221285588198",
+      "src/storage.cpp": "9537c425e994fddb142513bfa0127d3755b56045",
+      "src/storage.hpp": "85661506568fce6b5206d9d3ff8e0f56767b4f63",
+      "src/disk_index.cpp": "1127a17ed888df3f15ff1850e6c6dd8707259a43",
+      "src/disk_index.hpp": "6f1457ac5f7f9f498eabf11c8c825e0ab1fee19d"
+    },
+    "dependency_git_blobs": {
+      "nlohmann/json.hpp v3.11.3": "8b72ea6539f40e4e3f7762d17e30c67f2a8308ed",
+      "sqlite3 header v1.14.24 vendor": "d67a4adb64f6e5b24ba848f2d80b4389f34ca6bf"
+    }
+  }
+}
