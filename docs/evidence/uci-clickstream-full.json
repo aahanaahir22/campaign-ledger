@@ -1,0 +1,22 @@
+{
+  "acknowledged_unique_events": 165474,
+  "ctr_available": false,
+  "distinct_category_proxies": 4,
+  "distinct_observed_dates": 135,
+  "duplicate_only_replay": 165474,
+  "duplicates_after_crash": 100,
+  "historical_click_records": 165474,
+  "injected_process_kills": 1,
+  "matching_query_windows": 545,
+  "scope": "historical click replay; day resolution; categories are campaign proxies; not organic traffic or ad-attribution evidence",
+  "source": "https://doi.org/10.24432/C5QK7X",
+  "source_csv_sha256": "fcc167bbd0badd4c9685bd8543097e318f8228e48075335db7cd781cee88115d",
+  "source_provenance": "Official UCI archive, dataset 553",
+  "verified_query_windows": 545,
+  "github_actions": {
+    "run_id": 51053143845,
+    "job_id": 157630057051,
+    "head_commit": "6330ea0824fb4807d510e7fac47c0d892e1f6de2",
+    "conclusion": "success"
+  }
+}
