@@ -1,6 +1,8 @@
 # Campaign Ledger
 
-[Replay a real crash](https://campaign-ledger-replay.vercel.app/) · [Understand the architecture](#architecture) · [Reproduce the crash test](docs/SHOWCASE.md) · [Inspect benchmark and recovery evidence](docs/write-profile/README.md) · [v1.0 release notes](RELEASE-v1.0.md) · [HTTP benchmarks](docs/HTTP_BENCHMARKS.md)
+**Crash-recoverable campaign analytics service** · C++20, Linux, CMake and DuckDB.
+
+[Replay a recorded process-crash test](https://campaign-ledger-replay.vercel.app/) · [Understand the architecture](#architecture) · [Reproduce the crash test](docs/SHOWCASE.md) · [Inspect benchmark and recovery evidence](docs/write-profile/README.md) · [v1.0 release notes](RELEASE-v1.0.md) · [HTTP benchmarks](docs/HTTP_BENCHMARKS.md)
 
 Campaign Ledger is a single-node C++20 analytics service for campaign events. Its HTTP and CLI interfaces share the same minute-level aggregation, event ID deduplication, and write-ahead log. The public demo replays a recorded crash and verifies the result against DuckDB.
 
@@ -10,7 +12,7 @@ Campaign Ledger is a single-node C++20 analytics service for campaign events. It
 | Normal-load HTTP query p95 fell from 12.92 ms to 5.42 ms with concurrent reads and identical durability settings | [Benchmark method and raw results](docs/HTTP_BENCHMARKS.md) |
 | All 600 queries per overload run succeeded while excess write requests received HTTP 429 | [Overload results](docs/HTTP_BENCHMARKS.md) |
 
-Campaign Ledger ingests campaign events, counts impressions, clicks and conversions by minute, and keeps acknowledged events recoverable after a process crash. It includes a deterministic workload generator, an independent DuckDB reference, and reproducible baseline and optimized benchmarks.
+The engineering problem is to preserve acknowledged events and exact deduplication across interruptions while keeping range queries responsive. A deterministic workload generator, DuckDB reference and matched benchmarks make those trade-offs inspectable. This is a single-node service: local crash tests do not establish multi-host or physical power-loss guarantees.
 
 ## Build and review in five minutes
 
